@@ -1,0 +1,72 @@
+
+
+<div class="container mt-5" style="max-width:600px;">
+    
+    <div class="card shadow p-4">
+        <h3 class="text-center mb-4">Update Profile</h3>
+
+        <!-- Success Messages -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-success">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <!-- Profile Photo Preview -->
+            <div class="text-center mb-3">
+                {% if user.photo %}
+                    <img src="{{ user.photo.url }}" 
+                         class="rounded-circle mb-2" 
+                         width="120" 
+                         height="120"
+                         style="object-fit: cover;">
+                {% else %}
+                    <img src="https://via.placeholder.com/120" 
+                         class="rounded-circle mb-2">
+                {% endif %}
+            </div>
+            <br>
+            <!-- Upload Photo -->
+            <div class="mb-3">
+                <label class="form-label">Profile Photo</label>
+                {{ form.photo }}
+            </div>
+             <br>
+            <!-- Email -->
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                {{ form.email }}
+            </div>
+            <br>
+            <!-- Job -->
+            <div class="mb-3">
+                <label class="form-label">Job</label>
+                {{ form.job }}
+            </div>
+             <br>
+            <!-- Description -->
+            <div class="mb-3">
+                <label class="form-label">Description</label>
+                {{ form.description }}
+            </div>
+            <br>
+            <!-- Submit Button -->
+            <div class="text-center">
+                <button type="submit" class="btn btn-primary px-4">
+                    Update Profile
+                </button>
+                <a href="{% url 'view_profile' %}" 
+                class="btn btn-secondary px-4">
+                  Cancel
+                 </a>
+            </div>
+
+        </form>
+    </div>
+
+</div>

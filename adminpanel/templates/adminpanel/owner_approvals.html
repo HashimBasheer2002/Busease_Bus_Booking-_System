@@ -1,0 +1,497 @@
+{% extends 'adminpanel/base_admin.html' %}
+{% load static %}
+
+{% block title %}Owner Approvals{% endblock %}
+{% block page_title %}Owner Approval Management{% endblock %}
+{% block active_page %}owners{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .page-header h2 {
+        color: #333;
+        font-size: 24px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+    }
+
+    .page-header h2 i {
+        color: #0d6efd;
+    }
+
+    .pending-badge {
+        background: #fff3e0;
+        color: #fd7e14;
+        padding: 5px 12px;
+        border-radius: 30px;
+        font-size: 14px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .owners-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 25px;
+        margin-top: 20px;
+    }
+
+    .owner-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+        border: 1px solid #e0e0e0;
+        position: relative;
+    }
+
+    .owner-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 24px rgba(13,110,253,0.15);
+        border-color: #0d6efd;
+    }
+
+    .owner-header {
+        background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+        color: white;
+        padding: 20px;
+        position: relative;
+    }
+
+    .owner-avatar-large {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: white;
+        color: #0d6efd;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        border: 3px solid rgba(255,255,255,0.3);
+    }
+
+    .owner-header h3 {
+        font-size: 20px;
+        font-weight: 700;
+        margin: 0 0 5px 0;
+    }
+
+    .owner-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+        opacity: 0.9;
+    }
+
+    .owner-date {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .owner-body {
+        padding: 20px;
+    }
+
+    .info-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        margin-bottom: 12px;
+    }
+
+    .info-icon {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background: #e9ecef;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #0d6efd;
+    }
+
+    .info-content {
+        flex: 1;
+    }
+
+    .info-label {
+        font-size: 11px;
+        color: #666;
+        margin-bottom: 2px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .info-value {
+        font-weight: 600;
+        color: #333;
+        font-size: 14px;
+    }
+
+    .document-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        background: #e9ecef;
+        border-radius: 20px;
+        font-size: 11px;
+        color: #495057;
+    }
+
+    .document-badge i {
+        color: #dc3545;
+    }
+
+    .stats-row {
+        display: flex;
+        justify-content: space-around;
+        padding: 15px 0;
+        border-top: 1px solid #f0f0f0;
+        border-bottom: 1px solid #f0f0f0;
+        margin: 15px 0;
+    }
+
+    .stat-item {
+        text-align: center;
+    }
+
+    .stat-number {
+        font-size: 20px;
+        font-weight: 700;
+        color: #0d6efd;
+    }
+
+    .stat-text {
+        font-size: 12px;
+        color: #666;
+    }
+
+    .license-text {
+        font-family: monospace;
+        background: #f8f9fa;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 13px;
+    }
+
+    .owner-footer {
+        padding: 20px;
+        border-top: 1px solid #f0f0f0;
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-approve {
+        flex: 1;
+        background: #28a745;
+        color: white;
+        border: none;
+        padding: 10px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-approve:hover {
+        background: #218838;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(40,167,69,0.3);
+    }
+
+    .btn-reject {
+        flex: 1;
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 10px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn-reject:hover {
+        background: #c82333;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(220,53,69,0.3);
+    }
+
+    .btn-view {
+        flex: 1;
+        background: #0d6efd;
+        color: white;
+        border: none;
+        padding: 10px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-view:hover {
+        background: #0b5ed7;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(13,110,253,0.3);
+    }
+
+    .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 60px;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .empty-state i {
+        font-size: 60px;
+        color: #ccc;
+        margin-bottom: 20px;
+    }
+
+    .empty-state h4 {
+        color: #333;
+        margin-bottom: 10px;
+        font-size: 20px;
+    }
+
+    .empty-state p {
+        color: #666;
+        font-size: 14px;
+    }
+
+    /* Modal Styles */
+    .modal-content {
+        border-radius: 16px;
+        border: none;
+    }
+
+    .modal-header {
+        background: #dc3545;
+        color: white;
+        border-radius: 16px 16px 0 0;
+        padding: 15px 20px;
+    }
+
+    .modal-header .btn-close {
+        filter: brightness(0) invert(1);
+    }
+
+    .modal-body {
+        padding: 20px;
+    }
+
+    .modal-footer {
+        padding: 15px 20px;
+        border-top: 1px solid #f0f0f0;
+    }
+
+    @media (max-width: 768px) {
+        .owners-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .owner-footer {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <!-- Header -->
+    <div class="page-header">
+        
+        <div>
+            <span class="pending-badge">
+                <i class="fas fa-clock"></i> {{ pending_owners.count }} Pending Owners
+            </span>
+        </div>
+    </div>
+
+    <!-- Pending Owners Grid -->
+    {% if pending_owners %}
+    <div class="owners-grid">
+        {% for owner in pending_owners %}
+        <div class="owner-card">
+            <div class="owner-header">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="owner-avatar-large">
+                        {{ owner.company_name|first|upper }}
+                    </div>
+                    <div>
+                        <h3>{{ owner.company_name }}</h3>
+                        <div class="owner-meta">
+                            <span class="owner-date">
+                                <i class="fas fa-calendar-alt"></i>
+                                Applied: {{ owner.created_at|date:"d M Y" }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="owner-body">
+                <!-- Owner Details -->
+                <div class="info-row">
+                    <div class="info-icon">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="info-content">
+                        <div class="info-label">Owner Name</div>
+                        <div class="info-value">{{ owner.owner.get_full_name|default:owner.owner.username }}</div>
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-icon">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <div class="info-content">
+                        <div class="info-label">Phone Number</div>
+                        <div class="info-value">{{ owner.phone_number }}</div>
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="info-content">
+                        <div class="info-label">Email</div>
+                        <div class="info-value">{{ owner.owner.email }}</div>
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-icon">
+                        <i class="fas fa-id-card"></i>
+                    </div>
+                    <div class="info-content">
+                        <div class="info-label">License Number</div>
+                        <div class="info-value license-text">{{ owner.license_number|truncatechars:20 }}</div>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <div class="stat-number">{{ owner.routes_count|default:"0" }}</div>
+                        <div class="stat-text">Routes</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">{{ owner.buses_count|default:"0" }}</div>
+                        <div class="stat-text">Buses</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">
+                            <span class="document-badge">
+                                <i class="fas fa-file-pdf"></i> 3
+                            </span>
+                        </div>
+                        <div class="stat-text">Documents</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="owner-footer">
+                <form method="POST" action="{% url 'adminpanel:approve_owner' owner.id %}" class="d-inline" style="flex: 1;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-approve" onclick="return confirm('Are you sure you want to approve this owner?')">
+                        <i class="fas fa-check"></i> Approve
+                    </button>
+                </form>
+                <button type="button" class="btn-reject" data-bs-toggle="modal" data-bs-target="#rejectModal{{ owner.id }}">
+                    <i class="fas fa-times"></i> Reject
+                </button>
+                <a href="{% url 'adminpanel:admin_owner_detail' owner.id %}" class="btn-view">
+                    <i class="fas fa-eye"></i> View
+                </a>
+            </div>
+        </div>
+
+        <!-- Reject Modal for each owner -->
+        <div class="modal fade" id="rejectModal{{ owner.id }}" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="fas fa-times-circle me-2"></i>
+                            Reject Owner
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form method="POST" action="{% url 'adminpanel:reject_owner' owner.id %}">
+                        {% csrf_token %}
+                        <div class="modal-body">
+                            <p>Are you sure you want to reject <strong>{{ owner.company_name }}</strong>?</p>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Reason for rejection</label>
+                                <textarea name="reason" class="form-control" rows="3" 
+                                          placeholder="Enter reason for rejection..."></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-times"></i> Reject Owner
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Empty State -->
+    <div class="empty-state">
+        <i class="fas fa-check-circle"></i>
+        <h4>No Pending Owners</h4>
+        <p>All owner registrations have been reviewed. Check back later for new submissions.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

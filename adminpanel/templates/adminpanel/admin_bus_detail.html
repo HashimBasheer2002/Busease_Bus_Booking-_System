@@ -1,0 +1,500 @@
+{% extends 'adminpanel/base_admin.html' %}
+{% load static %}
+
+{% block title %}Bus Details - {{ bus.bus_name }}{% endblock %}
+{% block page_title %}Bus Details{% endblock %}
+{% block active_page %}buses{% endblock %}
+
+{% block extra_css %}
+<style>
+    .info-card {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        margin-bottom: 20px;
+        height: 100%;
+    }
+    
+    .info-card h6 {
+        color: #495057;
+        font-weight: 600;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e9ecef;
+    }
+    
+    .document-preview {
+        height: 250px;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        overflow: hidden;
+        background: #f8f9fa;
+        margin-bottom: 15px;
+    }
+    
+    .document-preview iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+    
+    .document-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+    
+    .document-placeholder {
+        height: 250px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8f9fa;
+        border: 2px dashed #dee2e6;
+        border-radius: 5px;
+        color: #6c757d;
+        flex-direction: column;
+    }
+    
+    .document-placeholder i {
+        font-size: 3rem;
+        margin-bottom: 10px;
+    }
+    
+    .status-badge {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        display: inline-block;
+    }
+    
+    .status-approved {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .status-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .status-rejected {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .amenity-tag {
+        background: #e9ecef;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        display: inline-block;
+        margin: 3px;
+    }
+    
+    .amenity-tag i {
+        color: #28a745;
+        margin-right: 5px;
+    }
+    
+    .detail-table {
+        width: 100%;
+    }
+    
+    .detail-table td {
+        padding: 10px 5px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .detail-table td:first-child {
+        font-weight: 600;
+        color: #495057;
+        width: 120px;
+    }
+    
+    .detail-table tr:last-child td {
+        border-bottom: none;
+    }
+    
+    .action-buttons {
+        position: sticky;
+        top: 20px;
+        z-index: 100;
+    }
+    
+    @media (max-width: 768px) {
+        .document-preview {
+            height: 200px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Action Buttons -->
+<div class="action-buttons d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{% url 'adminpanel:admin_approved_buses' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Approved Buses
+        </a>
+        <a href="{% url 'adminpanel:admin_bus_approvals' %}" class="btn btn-outline-warning ms-2">
+            <i class="fas fa-clock"></i> Pending Buses
+        </a>
+    </div>
+    <div>
+        <button onclick="window.print()" class="btn btn-outline-info">
+            <i class="fas fa-print"></i> Print
+        </button>
+        {% if bus.verification_status == 'pending' %}
+        <form method="POST" action="{% url 'adminpanel:approve_bus' bus.id %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success">
+                <i class="fas fa-check"></i> Approve
+            </button>
+        </form>
+        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#rejectModal">
+            <i class="fas fa-times"></i> Reject
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <!-- Bus Information Column -->
+    <div class="col-md-6">
+        <div class="info-card">
+            <h6><i class="fas fa-bus"></i> Bus Information</h6>
+            <table class="detail-table">
+                <tr>
+                    <td>Bus Name:</td>
+                    <td><strong class="text-primary">{{ bus.bus_name }}</strong></td>
+                </tr>
+                <tr>
+                    <td>Bus Number:</td>
+                    <td><code>{{ bus.bus_number }}</code></td>
+                </tr>
+                <tr>
+                    <td>Bus Type:</td>
+                    <td><span class="badge bg-info">{{ bus.bus_type }}</span></td>
+                </tr>
+                <tr>
+                    <td>Total Seats:</td>
+                    <td>{{ bus.total_seats }}</td>
+                </tr>
+                <tr>
+                    <td>Status:</td>
+                    <td>
+                        <span class="status-badge status-{{ bus.verification_status }}">
+                            {{ bus.get_verification_status_display }}
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Active:</td>
+                    <td>
+                        {% if bus.is_active %}
+                        <span class="badge bg-success">Yes</span>
+                        {% else %}
+                        <span class="badge bg-danger">No</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <td>Created On:</td>
+                    <td>{{ bus.created_at|date:"d M Y, h:i A" }}</td>
+                </tr>
+                <tr>
+                    <td>Last Updated:</td>
+                    <td>{{ bus.updated_at|date:"d M Y, h:i A" }}</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Amenities Section -->
+        {% if bus.amenities %}
+        <div class="info-card">
+            <h6><i class="fas fa-star"></i> Amenities</h6>
+            <div>
+                {% for key, value in bus.amenities.items %}
+                    {% if value %}
+                    <span class="amenity-tag">
+                        <i class="fas fa-check-circle text-success"></i> {{ key|title }}
+                    </span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Owner & Route Information Column -->
+    <div class="col-md-6">
+        <div class="info-card">
+            <h6><i class="fas fa-user"></i> Owner Information</h6>
+            <table class="detail-table">
+                <tr>
+                    <td>Username:</td>
+                    <td><strong>{{ bus.owner.username }}</strong></td>
+                </tr>
+                <tr>
+                    <td>Email:</td>
+                    <td>{{ bus.owner.email }}</td>
+                </tr>
+                <tr>
+                    <td>Full Name:</td>
+                    <td>{{ bus.owner.first_name|default:"Not provided" }} {{ bus.owner.last_name|default:"" }}</td>
+                </tr>
+                {% if bus.owner.bus_operator %}
+                <tr>
+                    <td>Company:</td>
+                    <td><strong>{{ bus.owner.bus_operator.company_name }}</strong></td>
+                </tr>
+                <tr>
+                    <td>Phone:</td>
+                    <td>{{ bus.owner.bus_operator.phone_number }}</td>
+                </tr>
+                <tr>
+                    <td>License:</td>
+                    <td>{{ bus.owner.bus_operator.license_number }}</td>
+                </tr>
+                <tr>
+                    <td>Owner Status:</td>
+                    <td>
+                        <span class="status-badge status-{{ bus.owner.bus_operator.verification_status }}">
+                            {{ bus.owner.bus_operator.get_verification_status_display }}
+                        </span>
+                    </td>
+                </tr>
+                {% endif %}
+            </table>
+            {% if bus.owner.bus_operator %}
+            <a href="{% url 'adminpanel:admin_owner_detail' bus.owner.bus_operator.id %}" class="btn btn-sm btn-outline-primary mt-2">
+                <i class="fas fa-building"></i> View Owner Details
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="info-card">
+            <h6><i class="fas fa-route"></i> Route Information</h6>
+            <table class="detail-table">
+                <tr>
+                    <td>Route Name:</td>
+                    <td><strong>{{ bus.route.route_name }}</strong></td>
+                </tr>
+                <tr>
+                    <td>From:</td>
+                    <td><i class="fas fa-map-marker-alt text-success"></i> {{ bus.route.source_name }}</td>
+                </tr>
+                <tr>
+                    <td>To:</td>
+                    <td><i class="fas fa-flag-checkered text-danger"></i> {{ bus.route.destination_name }}</td>
+                </tr>
+                <tr>
+                    <td>Distance:</td>
+                    <td>{{ bus.route.total_distance_km|default:"N/A" }} km</td>
+                </tr>
+                <tr>
+                    <td>Stops:</td>
+                    <td>{{ bus.route.stops|length }}</td>
+                </tr>
+                <tr>
+                    <td>Route Status:</td>
+                    <td>
+                        <span class="status-badge status-{{ bus.route.verification_status }}">
+                            {{ bus.route.get_verification_status_display }}
+                        </span>
+                    </td>
+                </tr>
+            </table>
+            <a href="{% url 'adminpanel:admin_route_detail' bus.route.id %}" class="btn btn-sm btn-outline-primary mt-2">
+                <i class="fas fa-eye"></i> View Route Details
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Documents Section -->
+<div class="row mt-4">
+    <div class="col-12">
+        <h5 class="mb-3"><i class="fas fa-file-alt"></i> Bus Documents</h5>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="info-card">
+            <h6><i class="fas fa-file-pdf text-danger"></i> RC Book</h6>
+            {% with doc=bus.documents %}
+                {% if doc and doc.rc_book %}
+                    <div class="document-preview">
+                        {% if doc.rc_book.url|lower|slice:"-4:" == '.pdf' %}
+                            <iframe src="{{ doc.rc_book.url }}"></iframe>
+                        {% else %}
+                            <img src="{{ doc.rc_book.url }}" alt="RC Book">
+                        {% endif %}
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar"></i> 
+                            Expiry: {{ doc.rc_expiry_date|date:"d M Y"|default:"Not set" }}
+                        </small>
+                        <a href="{{ doc.rc_book.url }}" target="_blank" class="btn btn-sm btn-primary">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="document-placeholder">
+                        <i class="fas fa-file-pdf"></i>
+                        <p class="mb-0">No RC Book uploaded</p>
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="info-card">
+            <h6><i class="fas fa-file-pdf text-danger"></i> Insurance</h6>
+            {% with doc=bus.documents %}
+                {% if doc and doc.insurance %}
+                    <div class="document-preview">
+                        {% if doc.insurance.url|lower|slice:"-4:" == '.pdf' %}
+                            <iframe src="{{ doc.insurance.url }}"></iframe>
+                        {% else %}
+                            <img src="{{ doc.insurance.url }}" alt="Insurance">
+                        {% endif %}
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar"></i> 
+                            Expiry: {{ doc.insurance_expiry_date|date:"d M Y"|default:"Not set" }}
+                        </small>
+                        <a href="{{ doc.insurance.url }}" target="_blank" class="btn btn-sm btn-primary">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="document-placeholder">
+                        <i class="fas fa-file-pdf"></i>
+                        <p class="mb-0">No Insurance uploaded</p>
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="info-card">
+            <h6><i class="fas fa-file-pdf text-danger"></i> Permit</h6>
+            {% with doc=bus.documents %}
+                {% if doc and doc.permit %}
+                    <div class="document-preview">
+                        {% if doc.permit.url|lower|slice:"-4:" == '.pdf' %}
+                            <iframe src="{{ doc.permit.url }}"></iframe>
+                        {% else %}
+                            <img src="{{ doc.permit.url }}" alt="Permit">
+                        {% endif %}
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar"></i> 
+                            Expiry: {{ doc.permit_expiry_date|date:"d M Y"|default:"Not set" }}
+                        </small>
+                        <a href="{{ doc.permit.url }}" target="_blank" class="btn btn-sm btn-primary">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="document-placeholder">
+                        <i class="fas fa-file-pdf"></i>
+                        <p class="mb-0">No Permit uploaded</p>
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="info-card">
+            <h6><i class="fas fa-file-pdf text-danger"></i> Pollution Certificate</h6>
+            {% with doc=bus.documents %}
+                {% if doc and doc.pollution_certificate %}
+                    <div class="document-preview">
+                        {% if doc.pollution_certificate.url|lower|slice:"-4:" == '.pdf' %}
+                            <iframe src="{{ doc.pollution_certificate.url }}"></iframe>
+                        {% else %}
+                            <img src="{{ doc.pollution_certificate.url }}" alt="Pollution Certificate">
+                        {% endif %}
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar"></i> 
+                            Expiry: {{ doc.pollution_expiry_date|date:"d M Y"|default:"Not set" }}
+                        </small>
+                        <a href="{{ doc.pollution_certificate.url }}" target="_blank" class="btn btn-sm btn-primary">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="document-placeholder">
+                        <i class="fas fa-file-pdf"></i>
+                        <p class="mb-0">No Pollution Certificate uploaded</p>
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+</div>
+
+<!-- Reject Modal (for pending buses) -->
+{% if bus.verification_status == 'pending' %}
+<div class="modal fade" id="rejectModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-times-circle"></i> Reject Bus
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'adminpanel:reject_bus' bus.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <p>Are you sure you want to reject <strong>{{ bus.bus_name }}</strong>?</p>
+                    <div class="mb-3">
+                        <label class="form-label">Reason for rejection <span class="text-muted">(optional)</span></label>
+                        <textarea name="reason" class="form-control" rows="3" 
+                                  placeholder="Enter reason for rejection..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-times"></i> Reject Bus
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Print functionality
+    window.onbeforeprint = function() {
+        // Hide action buttons when printing
+        document.querySelectorAll('.action-buttons, .btn, .modal').forEach(el => {
+            if (el) el.style.display = 'none';
+        });
+    };
+
+    window.onafterprint = function() {
+        // Restore elements after printing
+        document.querySelectorAll('.action-buttons, .btn, .modal').forEach(el => {
+            if (el) el.style.display = '';
+        });
+    };
+</script>
+{% endblock %}

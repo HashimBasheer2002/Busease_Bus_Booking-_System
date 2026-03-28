@@ -1,0 +1,491 @@
+{% extends 'adminpanel/base_admin.html' %}
+{% load static %}
+
+{% block title %}Route Details - {{ route.route_name }}{% endblock %}
+{% block page_title %}Route Details{% endblock %}
+{% block active_page %}routes{% endblock %}
+
+{% block extra_css %}
+<style>
+    .route-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 25px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+    }
+    .info-card {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        margin-bottom: 20px;
+        height: 100%;
+    }
+    .info-card h6 {
+        color: #495057;
+        font-weight: 600;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e9ecef;
+    }
+    .info-table {
+        width: 100%;
+    }
+    .info-table td {
+        padding: 8px 0;
+    }
+    .info-table td:first-child {
+        font-weight: 600;
+        color: #495057;
+        width: 120px;
+    }
+    .stop-item {
+        background: #f8f9fa;
+        padding: 10px;
+        margin-bottom: 8px;
+        border-radius: 8px;
+        border-left: 4px solid #0d6efd;
+        transition: transform 0.2s;
+    }
+    .stop-item:hover {
+        transform: translateX(5px);
+        background: #e9ecef;
+    }
+    .stop-number {
+        display: inline-block;
+        width: 25px;
+        height: 25px;
+        background: #0d6efd;
+        color: white;
+        text-align: center;
+        border-radius: 50%;
+        line-height: 25px;
+        font-size: 0.9rem;
+        margin-right: 10px;
+    }
+    .coordinates-badge {
+        background: #e9ecef;
+        padding: 3px 8px;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        color: #495057;
+    }
+    #route-map {
+        height: 500px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .action-buttons {
+        position: sticky;
+        top: 20px;
+        z-index: 100;
+    }
+    .badge-status {
+        padding: 8px 15px;
+        border-radius: 25px;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    .badge-pending { background: #fff3cd; color: #856404; }
+    .badge-approved { background: #d4edda; color: #155724; }
+    .badge-rejected { background: #f8d7da; color: #721c24; }
+    .owner-section {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 15px;
+        margin-top: 20px;
+    }
+    .owner-avatar {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+    .stat-box {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        text-align: center;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    .stat-box h3 {
+        margin: 0;
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: #0d6efd;
+    }
+    .stat-box p {
+        margin: 5px 0 0;
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+    @media print {
+        .no-print { display: none; }
+        body { background: white; }
+        .route-header { background: #f8f9fa; color: black; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Action Buttons -->
+<div class="action-buttons d-flex justify-content-between align-items-center mb-4 no-print">
+    <div>
+        <a href="{% url 'adminpanel:route_approvals' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Approvals
+        </a>
+        
+    </div>
+    <div>
+        
+        {% if route.verification_status == 'pending' %}
+        <form method="POST" action="{% url 'adminpanel:approve_route' route.id %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success" onclick="return confirm('Are you sure you want to approve this route?')">
+                <i class="fas fa-check"></i> Approve Route
+            </button>
+        </form>
+        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#rejectModal">
+            <i class="fas fa-times"></i> Reject Route
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Route Header -->
+<div class="route-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h2 class="mb-2">{{ route.route_name }}</h2>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge-status badge-{{ route.verification_status }}">
+                    <i class="fas {% if route.verification_status == 'approved' %}fa-check-circle{% elif route.verification_status == 'pending' %}fa-clock{% else %}fa-times-circle{% endif %}"></i>
+                    {{ route.get_verification_status_display }}
+                </span>
+                <span><i class="far fa-calendar"></i> Created: {{ route.created_at|date:"d M Y, h:i A" }}</span>
+                <span><i class="far fa-edit"></i> Updated: {{ route.updated_at|date:"d M Y" }}</span>
+            </div>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <div class="owner-avatar d-inline-flex">
+                {{ route.owner.username|first|upper }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-box">
+        <h3>{{ route.stops|length }}</h3>
+        <p>Total Stops</p>
+    </div>
+    <div class="stat-box">
+        <h3>{{ route.total_distance_km|default:"0" }} km</h3>
+        <p>Total Distance</p>
+    </div>
+    <div class="stat-box">
+        <h3>{{ route.estimated_duration|default:"N/A" }}</h3>
+        <p>Est. Duration (min)</p>
+    </div>
+    <div class="stat-box">
+        <h3>{{ route.route_path|length|default:"0" }}</h3>
+        <p>Path Points</p>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="row">
+    <!-- Map Column -->
+    <div class="col-lg-8">
+        <div class="info-card">
+            <h6><i class="fas fa-map-marked-alt"></i> Route Map</h6>
+            <div id="route-map"></div>
+            
+            <!-- Map Controls -->
+            <div class="mt-3 d-flex gap-2 no-print">
+                <button class="btn btn-sm btn-outline-primary" onclick="map.setZoom(map.getZoom() + 1)">
+                    <i class="fas fa-search-plus"></i> Zoom In
+                </button>
+                <button class="btn btn-sm btn-outline-primary" onclick="map.setZoom(map.getZoom() - 1)">
+                    <i class="fas fa-search-minus"></i> Zoom Out
+                </button>
+                <button class="btn btn-sm btn-outline-primary" onclick="resetMapView()">
+                    <i class="fas fa-globe"></i> Reset View
+                </button>
+                <button class="btn btn-sm btn-outline-primary" onclick="toggleSatellite()">
+                    <i class="fas fa-satellite"></i> Satellite
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Details Column -->
+    <div class="col-lg-4">
+        <!-- Route Information -->
+        <div class="info-card">
+            <h6><i class="fas fa-info-circle"></i> Route Information</h6>
+            <table class="info-table">
+                <tr>
+                    <td>Route ID:</td>
+                    <td><code>#{{ route.id }}</code></td>
+                </tr>
+                <tr>
+                    <td>Source:</td>
+                    <td>
+                        <strong>{{ route.source_name }}</strong>
+                        <br>
+                        <span class="coordinates-badge">
+                            <i class="fas fa-map-pin"></i> {{ route.source_lat|floatformat:4 }}, {{ route.source_lng|floatformat:4 }}
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Destination:</td>
+                    <td>
+                        <strong>{{ route.destination_name }}</strong>
+                        <br>
+                        <span class="coordinates-badge">
+                            <i class="fas fa-map-pin"></i> {{ route.destination_lat|floatformat:4 }}, {{ route.destination_lng|floatformat:4 }}
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Distance:</td>
+                    <td><strong>{{ route.total_distance_km|default:"Not calculated" }} km</strong></td>
+                </tr>
+                <tr>
+                    <td>Est. Duration:</td>
+                    <td>{{ route.estimated_duration|default:"Not estimated" }} minutes</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Stops List -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="info-card">
+            <h6><i class="fas fa-stop"></i> Route Stops ({{ route.stops|length }})</h6>
+            
+            {% if route.stops %}
+            <div class="row">
+                {% for stop in route.stops %}
+                <div class="col-md-4">
+                    <div class="stop-item">
+                        <span class="stop-number">{{ forloop.counter }}</span>
+                        <strong>{{ stop.name }}</strong>
+                        <br>
+                        <small class="text-muted ms-4">
+                            <i class="fas fa-map-marker-alt"></i> 
+                            Lat: {{ stop.lat|floatformat:4 }}, Lng: {{ stop.lng|floatformat:4 }}
+                        </small>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted text-center py-3">No stops added for this route.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{% url 'adminpanel:reject_route' route.id %}">
+                {% csrf_token %}
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-times-circle"></i> Reject Route
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to reject <strong>{{ route.route_name }}</strong>?</p>
+                    <div class="mb-3">
+                        <label class="form-label">Reason for rejection <span class="text-muted">(optional)</span></label>
+                        <textarea name="reason" class="form-control" rows="4" 
+                                  placeholder="Enter the reason for rejection. This will be visible to the owner."></textarea>
+                    </div>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-info-circle"></i> 
+                        The owner will be notified and this route will not be available for bus registration.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-times"></i> Reject Route
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+    // Initialize map
+    var map = L.map('route-map').setView([{{ route.source_lat }}, {{ route.source_lng }}], 10);
+    
+    // Base layers
+    var osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    });
+    
+    var satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: '© Esri'
+    });
+    
+    osmLayer.addTo(map);
+    
+    // Layer control
+    var baseMaps = {
+        "Street Map": osmLayer,
+        "Satellite": satelliteLayer
+    };
+    
+    L.control.layers(baseMaps).addTo(map);
+
+    // Custom markers
+    var sourceIcon = L.divIcon({
+        html: '<div style="background: #28a745; width: 20px; height: 20px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3);"></div>',
+        iconSize: [20, 20],
+        className: 'source-marker'
+    });
+    
+    var destIcon = L.divIcon({
+        html: '<div style="background: #dc3545; width: 20px; height: 20px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3);"></div>',
+        iconSize: [20, 20],
+        className: 'dest-marker'
+    });
+    
+    var stopIcon = L.divIcon({
+        html: '<div style="background: #0d6efd; width: 15px; height: 15px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.2);"></div>',
+        iconSize: [15, 15],
+        className: 'stop-marker'
+    });
+
+    // Add source marker
+    L.marker([{{ route.source_lat }}, {{ route.source_lng }}], {icon: sourceIcon})
+        .addTo(map)
+        .bindPopup(`
+            <b>Source</b><br>
+            {{ route.source_name }}<br>
+            <small>Lat: {{ route.source_lat|floatformat:4 }}, Lng: {{ route.source_lng|floatformat:4 }}</small>
+        `);
+
+    // Add destination marker
+    L.marker([{{ route.destination_lat }}, {{ route.destination_lng }}], {icon: destIcon})
+        .addTo(map)
+        .bindPopup(`
+            <b>Destination</b><br>
+            {{ route.destination_name }}<br>
+            <small>Lat: {{ route.destination_lat|floatformat:4 }}, Lng: {{ route.destination_lng|floatformat:4 }}</small>
+        `);
+
+    // Add stop markers
+    {% for stop in route.stops %}
+    L.marker([{{ stop.lat }}, {{ stop.lng }}], {icon: stopIcon})
+        .addTo(map)
+        .bindPopup(`
+            <b>Stop {{ forloop.counter }}: {{ stop.name }}</b><br>
+            <small>Lat: {{ stop.lat|floatformat:4 }}, Lng: {{ stop.lng|floatformat:4 }}</small>
+        `);
+    {% endfor %}
+
+    // Draw route path
+    {% if route.route_path %}
+    var routePoints = {{ route.route_path|safe }};
+    var polyline = L.polyline(routePoints, {
+        color: '#3388ff',
+        weight: 4,
+        opacity: 0.8,
+        dashArray: null
+    }).addTo(map);
+    
+    // Add distance info to polyline
+    polyline.bindPopup(`
+        <b>Route Path</b><br>
+        Total Points: {{ route.route_path|length }}<br>
+        Distance: {{ route.total_distance_km|default:"N/A" }} km
+    `);
+    
+    // Fit map to show entire route
+    map.fitBounds(polyline.getBounds(), {padding: [50, 50]});
+    {% else %}
+    // If no route path, fit bounds to show all markers
+    var group = L.featureGroup([
+        L.marker([{{ route.source_lat }}, {{ route.source_lng }}]),
+        L.marker([{{ route.destination_lat }}, {{ route.destination_lng }}])
+        {% for stop in route.stops %},
+        L.marker([{{ stop.lat }}, {{ stop.lng }}])
+        {% endfor %}
+    ]);
+    map.fitBounds(group.getBounds().pad(0.1));
+    {% endif %}
+
+    // Add scale bar
+    L.control.scale().addTo(map);
+
+    // Reset map view function
+    function resetMapView() {
+        {% if route.route_path %}
+        map.fitBounds(polyline.getBounds(), {padding: [50, 50]});
+        {% else %}
+        var group = L.featureGroup([
+            L.marker([{{ route.source_lat }}, {{ route.source_lng }}]),
+            L.marker([{{ route.destination_lat }}, {{ route.destination_lng }}])
+            {% for stop in route.stops %},
+            L.marker([{{ stop.lat }}, {{ stop.lng }}])
+            {% endfor %}
+        ]);
+        map.fitBounds(group.getBounds().pad(0.1));
+        {% endif %}
+    }
+
+    // Toggle satellite view
+    function toggleSatellite() {
+        if (map.hasLayer(osmLayer)) {
+            map.removeLayer(osmLayer);
+            satelliteLayer.addTo(map);
+        } else {
+            map.removeLayer(satelliteLayer);
+            osmLayer.addTo(map);
+        }
+    }
+
+    // Print functionality
+    window.onbeforeprint = function() {
+        var mapContainer = document.getElementById('route-map');
+        mapContainer.style.height = '300px';
+        map.invalidateSize();
+    };
+
+    window.onafterprint = function() {
+        var mapContainer = document.getElementById('route-map');
+        mapContainer.style.height = '500px';
+        map.invalidateSize();
+    };
+</script>
+{% endblock %}

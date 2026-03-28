@@ -1,0 +1,742 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register as Traveller - BUSEASE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #0d47a1;
+            --primary-light: #e8f0fe;
+            --accent: #ff7b4a;
+            --accent-dark: #e55a3a;
+            --white: #ffffff;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --dark: #202124;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+            position: relative;
+        }
+        
+        /* Animated background */
+        .hero-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            z-index: -2;
+        }
+        
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" opacity="0.05"><path d="M20 20 L80 20 L80 80 L20 80 Z" fill="none" stroke="white" stroke-width="2"/><circle cx="50" cy="50" r="30" fill="none" stroke="white" stroke-width="2"/></svg>') repeat;
+            background-size: 80px 80px;
+            animation: move 60s linear infinite;
+        }
+        
+        @keyframes move {
+            from { transform: translateX(0) translateY(0); }
+            to { transform: translateX(100px) translateY(100px); }
+        }
+        
+        /* Navbar */
+        .navbar {
+            background: transparent !important;
+            padding: 25px 0;
+            margin-bottom: 20px;
+        }
+        
+        .navbar-brand {
+            font-size: 2rem;
+            font-weight: 800;
+            color: white !important;
+            letter-spacing: -0.5px;
+            text-decoration: none;
+        }
+        
+        .navbar-brand i {
+            color: var(--accent);
+            margin-right: 8px;
+        }
+        
+        .nav-link {
+            color: rgba(255,255,255,0.8) !important;
+            font-weight: 500;
+            padding: 8px 18px !important;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        
+        .nav-link:hover {
+            color: white !important;
+        }
+        
+        /* Register Card */
+        .register-card {
+            background: var(--white);
+            border-radius: 32px;
+            padding: 0;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+            max-width: 550px;
+            margin: 0 auto;
+            animation: fadeInUp 0.6s ease;
+            overflow: hidden;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .register-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .register-header i {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.2));
+        }
+        
+        .register-header h3 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 2rem;
+        }
+        
+        .register-header p {
+            margin: 10px 0 0;
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+        
+        .register-body {
+            padding: 40px;
+        }
+        
+        /* Custom scrollbar */
+        .register-body::-webkit-scrollbar {
+            width: 5px;
+        }
+        
+        .register-body::-webkit-scrollbar-track {
+            background: #e9ecef;
+        }
+        
+        .register-body::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 5px;
+        }
+        
+        .form-label {
+            color: var(--dark);
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .form-label i {
+            color: var(--primary);
+            margin-right: 6px;
+        }
+        
+        .input-group {
+            background: var(--white);
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s;
+            margin-bottom: 5px;
+        }
+        
+        .input-group:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26,115,232,0.1);
+        }
+        
+        .input-group-text {
+            background: transparent;
+            border: none;
+            color: var(--primary);
+            padding: 14px 16px;
+        }
+        
+        .form-control {
+            background: transparent;
+            border: none;
+            padding: 14px 16px 14px 0;
+            color: var(--dark);
+            font-size: 1rem;
+            width: 100%;
+        }
+        
+        .form-control::placeholder {
+            color: #adb5bd;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            background: transparent;
+            box-shadow: none;
+        }
+        
+        .errorlist {
+            list-style: none;
+            padding: 0;
+            margin: 5px 0 0;
+            color: #dc3545;
+            font-size: 0.8rem;
+        }
+        
+        .helptext {
+            font-size: 0.75rem;
+            color: var(--gray);
+            margin-top: 5px;
+            display: block;
+        }
+        
+        .password-strength {
+            height: 4px;
+            border-radius: 2px;
+            margin-top: 10px;
+            transition: all 0.3s;
+            background: #e9ecef;
+            width: 0;
+        }
+        
+        .password-requirements {
+            font-size: 0.75rem;
+            color: var(--gray);
+            margin-top: 10px;
+        }
+        
+        .password-requirements i {
+            margin-right: 5px;
+            font-size: 0.7rem;
+        }
+        
+        .password-requirements .valid i {
+            color: #28a745;
+        }
+        
+        .btn-register {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            padding: 16px;
+            font-weight: 700;
+            font-size: 1rem;
+            border-radius: 40px;
+            transition: all 0.3s;
+            width: 100%;
+            margin: 20px 0;
+            box-shadow: 0 4px 12px rgba(26,115,232,0.3);
+        }
+        
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(26,115,232,0.4);
+        }
+        
+        .alert {
+            background: var(--primary-light);
+            border: none;
+            color: var(--primary-dark);
+            border-radius: 12px;
+            padding: 12px 15px;
+            margin-bottom: 25px;
+        }
+        
+        .form-check-label {
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+        
+        .form-check-input {
+            background: var(--white);
+            border: 2px solid #e9ecef;
+        }
+        
+        .form-check-input:checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .login-link p {
+            color: var(--gray);
+        }
+        
+        .login-link a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+        
+        .login-link a:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+        
+        /* Modal Styles */
+        .modal-content {
+            background: var(--white);
+            border: none;
+            border-radius: 20px;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-radius: 20px 20px 0 0;
+            border: none;
+        }
+        
+        .modal-header .btn-close {
+            filter: invert(1) grayscale(100%) brightness(200%);
+        }
+        
+        .modal-body {
+            color: var(--dark);
+        }
+        
+        .modal-footer {
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .btn-secondary {
+            background: var(--gray);
+            border: none;
+            color: white;
+            border-radius: 30px;
+            padding: 8px 24px;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        /* Stock Info */
+        .stock-info {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 12px 25px;
+            border-radius: 50px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            color: var(--dark);
+            font-weight: 600;
+            z-index: 1000;
+        }
+        
+        .stock-info i {
+            color: #28a745;
+            margin-right: 8px;
+        }
+        
+        .stock-info span {
+            color: #28a745;
+            margin-left: 5px;
+        }
+        
+        /* Search Bar */
+        .search-bar {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 12px 25px;
+            border-radius: 50px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            color: var(--gray);
+            font-size: 0.9rem;
+            z-index: 1000;
+        }
+        
+        .search-bar i {
+            color: var(--primary);
+            margin-right: 8px;
+        }
+        
+        @media (max-width: 768px) {
+            .register-body {
+                padding: 30px;
+            }
+            
+            .register-header {
+                padding: 30px;
+            }
+            
+            .register-header h3 {
+                font-size: 1.6rem;
+            }
+            
+            .search-bar {
+                bottom: 15px;
+                left: 15px;
+                padding: 8px 15px;
+                font-size: 0.8rem;
+            }
+            
+            .stock-info {
+                bottom: 15px;
+                right: 15px;
+                padding: 8px 15px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Background -->
+    <div class="hero-bg"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-bus"></i> BUSEASE
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Services</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Contact</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="register-card">
+            <!-- Header -->
+            <div class="register-header">
+                <i class="fas fa-user-plus"></i>
+                <h3>Traveller Registration</h3>
+                <p>Join BUSEASE and start your journey</p>
+            </div>
+            
+            <!-- Body -->
+            <div class="register-body">
+                <!-- Messages -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert d-flex align-items-center">
+                            <i class="fas fa-info-circle me-2"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <!-- Registration Form -->
+                <form method="POST" action="{% url 'register_traveller' %}" id="registrationForm">
+                    {% csrf_token %}
+                    
+                    <!-- Username Field -->
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <i class="fas fa-user"></i> Username
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-user"></i>
+                            </span>
+                            <input type="text" class="form-control" id="{{ form.username.id_for_label }}" 
+                                   name="{{ form.username.name }}" value="{{ form.username.value|default:'' }}"
+                                   placeholder="Choose a username" required>
+                        </div>
+                        {% if form.username.errors %}
+                            <ul class="errorlist">
+                                {% for error in form.username.errors %}
+                                    <li><i class="fas fa-times-circle me-1"></i>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                        <div class="helptext">Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.</div>
+                    </div>
+                    
+                    <!-- Email Field -->
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <i class="fas fa-envelope"></i> Email
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-envelope"></i>
+                            </span>
+                            <input type="email" class="form-control" id="{{ form.email.id_for_label }}" 
+                                   name="{{ form.email.name }}" value="{{ form.email.value|default:'' }}"
+                                   placeholder="Enter your email" required>
+                        </div>
+                        {% if form.email.errors %}
+                            <ul class="errorlist">
+                                {% for error in form.email.errors %}
+                                    <li><i class="fas fa-times-circle me-1"></i>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Password Field -->
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <i class="fas fa-lock"></i> Password
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-lock"></i>
+                            </span>
+                            <input type="password" class="form-control" id="{{ form.password1.id_for_label }}" 
+                                   name="{{ form.password1.name }}" placeholder="Create a password" required>
+                        </div>
+                        {% if form.password1.errors %}
+                            <ul class="errorlist">
+                                {% for error in form.password1.errors %}
+                                    <li><i class="fas fa-times-circle me-1"></i>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                        
+                        <!-- Password Strength Indicator -->
+                        <div class="password-strength" id="passwordStrength"></div>
+                        <div class="password-requirements" id="passwordRequirements">
+                            <div id="length"><i class="fas fa-circle"></i> At least 8 characters</div>
+                            <div id="number"><i class="fas fa-circle"></i> Contains at least one number</div>
+                            <div id="uppercase"><i class="fas fa-circle"></i> Contains at least one uppercase letter</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Confirm Password Field -->
+                    <div class="mb-4">
+                        <label class="form-label">
+                            <i class="fas fa-lock"></i> Confirm Password
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-lock"></i>
+                            </span>
+                            <input type="password" class="form-control" id="{{ form.password2.id_for_label }}" 
+                                   name="{{ form.password2.name }}" placeholder="Confirm your password" required>
+                        </div>
+                        {% if form.password2.errors %}
+                            <ul class="errorlist">
+                                {% for error in form.password2.errors %}
+                                    <li><i class="fas fa-times-circle me-1"></i>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                        <div id="passwordMatch" class="helptext"></div>
+                    </div>
+                    
+                    <!-- Terms and Conditions -->
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="terms" name="terms" required>
+                            <label class="form-check-label" for="terms">
+                                I agree to the <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal" style="color: var(--primary);">Terms & Conditions</a> and 
+                                <a href="#" data-bs-toggle="modal" data-bs-target="#privacyModal" style="color: var(--primary);">Privacy Policy</a>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Register Button -->
+                    <button type="submit" class="btn-register" id="registerBtn">
+                        <i class="fas fa-user-plus me-2"></i> Create Account
+                    </button>
+                </form>
+                
+                <!-- Login Link -->
+                <div class="login-link">
+                    <p class="mb-0">
+                        Already have an account? <a href="{% url 'login' %}">Login here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Terms & Conditions Modal -->
+    <div class="modal fade" id="termsModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Terms & Conditions</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Welcome to BUSEASE! By registering as a traveller, you agree to:</p>
+                    <ul>
+                        <li>Provide accurate and complete information</li>
+                        <li>Maintain the security of your account</li>
+                        <li>Accept our cancellation and refund policies</li>
+                        <li>Comply with all applicable laws and regulations</li>
+                    </ul>
+                    <p class="mb-0">For complete terms, please read our full Terms & Conditions document.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Privacy Policy Modal -->
+    <div class="modal fade" id="privacyModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Privacy Policy</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Your privacy is important to us. We collect and use your information to:</p>
+                    <ul>
+                        <li>Provide and improve our services</li>
+                        <li>Process your bookings and payments</li>
+                        <li>Send you important updates and offers</li>
+                        <li>Protect against fraud and abuse</li>
+                    </ul>
+                    <p class="mb-0">We never share your personal information with third parties without your consent.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Password Validation Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const password1 = document.getElementById('{{ form.password1.id_for_label }}');
+            const password2 = document.getElementById('{{ form.password2.id_for_label }}');
+            const strengthBar = document.getElementById('passwordStrength');
+            const requirements = {
+                length: document.getElementById('length'),
+                number: document.getElementById('number'),
+                uppercase: document.getElementById('uppercase')
+            };
+            const matchDiv = document.getElementById('passwordMatch');
+            
+            function checkPasswordStrength() {
+                const pwd = password1.value;
+                let strength = 0;
+                
+                // Check length
+                if (pwd.length >= 8) {
+                    strength += 33;
+                    requirements.length.innerHTML = '<i class="fas fa-check-circle" style="color: #28a745;"></i> At least 8 characters';
+                } else {
+                    requirements.length.innerHTML = '<i class="fas fa-circle"></i> At least 8 characters';
+                }
+                
+                // Check for numbers
+                if (/\d/.test(pwd)) {
+                    strength += 33;
+                    requirements.number.innerHTML = '<i class="fas fa-check-circle" style="color: #28a745;"></i> Contains at least one number';
+                } else {
+                    requirements.number.innerHTML = '<i class="fas fa-circle"></i> Contains at least one number';
+                }
+                
+                // Check for uppercase
+                if (/[A-Z]/.test(pwd)) {
+                    strength += 34;
+                    requirements.uppercase.innerHTML = '<i class="fas fa-check-circle" style="color: #28a745;"></i> Contains at least one uppercase letter';
+                } else {
+                    requirements.uppercase.innerHTML = '<i class="fas fa-circle"></i> Contains at least one uppercase letter';
+                }
+                
+                // Update strength bar
+                strengthBar.style.width = strength + '%';
+                if (strength < 33) {
+                    strengthBar.style.backgroundColor = '#dc3545';
+                } else if (strength < 66) {
+                    strengthBar.style.backgroundColor = '#ffc107';
+                } else {
+                    strengthBar.style.backgroundColor = '#28a745';
+                }
+            }
+            
+            function checkPasswordMatch() {
+                if (password2.value) {
+                    if (password1.value === password2.value) {
+                        matchDiv.innerHTML = '<i class="fas fa-check-circle" style="color: #28a745;"></i> Passwords match';
+                    } else {
+                        matchDiv.innerHTML = '<i class="fas fa-times-circle" style="color: #dc3545;"></i> Passwords do not match';
+                    }
+                } else {
+                    matchDiv.innerHTML = '';
+                }
+            }
+            
+            password1.addEventListener('input', function() {
+                checkPasswordStrength();
+                checkPasswordMatch();
+            });
+            
+            password2.addEventListener('input', checkPasswordMatch);
+            
+            // Form submission validation
+            document.getElementById('registrationForm').addEventListener('submit', function(e) {
+                const terms = document.getElementById('terms');
+                if (!terms.checked) {
+                    e.preventDefault();
+                    alert('Please agree to the Terms & Conditions to register.');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

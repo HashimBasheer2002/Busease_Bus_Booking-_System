@@ -1,0 +1,251 @@
+{% extends 'traveller/base.html' %}
+{% load static %}
+
+{% block title %}Payment - BusEase{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <!-- Payment Header -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-credit-card me-2"></i>
+                        Complete Payment
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Please review your booking details and complete payment
+                    </div>
+                    
+                    <!-- Booking Summary -->
+                    <div class="mb-4">
+                        <h5>Booking Summary</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Bus:</strong> {{ bus.bus_name }} ({{ bus.bus_number }})</p>
+                                <p><strong>Route:</strong> {{ bus.route.source_name }} → {{ bus.route.destination_name }}</p>
+                                <p><strong>Travel Date:</strong> {{ travel_date|date:"l, d M Y" }}</p>
+                                <p><strong>Departure:</strong> {{ schedule.departure_time|time:"h:i A" }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Selected Seats:</strong> 
+                                    {% for seat in seat_numbers %}
+                                        <span class="badge bg-warning text-dark">{{ seat }}</span>
+                                    {% endfor %}
+                                </p>
+                                <p><strong>Total Passengers:</strong> {{ total_passengers }}</p>
+                                <p><strong>Fare per seat:</strong> ₹{{ schedule.fare }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Amount Summary -->
+                    <div class="card bg-light mb-4">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-6">
+                                    <h5>Total Amount</h5>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <h2 class="text-success mb-0">₹{{ total_amount|floatformat:2 }}</h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Payment Methods -->
+                    <form id="paymentForm" method="POST" action="{% url 'traveller:process_payment' %}">
+                        {% csrf_token %}
+                        <h5>Select Payment Method</h5>
+                        
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <div class="payment-option" onclick="selectPaymentMethod('card')">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="payment_method" id="card" value="card">
+                                        <label class="form-check-label" for="card">
+                                            <i class="fas fa-credit-card fa-2x text-primary me-2"></i>
+                                            <strong>Credit/Debit Card</strong>
+                                        </label>
+                                    </div>
+                                    <div class="card-details mt-2" id="cardDetails" style="display: none;">
+                                        <input type="text" class="form-control mb-2" placeholder="Card Number" disabled>
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <input type="text" class="form-control" placeholder="MM/YY" disabled>
+                                            </div>
+                                            <div class="col-6">
+                                                <input type="text" class="form-control" placeholder="CVV" disabled>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="payment-option" onclick="selectPaymentMethod('upi')">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="payment_method" id="upi" value="upi">
+                                        <label class="form-check-label" for="upi">
+                                            <i class="fas fa-mobile-alt fa-2x text-success me-2"></i>
+                                            <strong>UPI (Google Pay, PhonePe, etc.)</strong>
+                                        </label>
+                                    </div>
+                                    <div class="upi-details mt-2" id="upiDetails" style="display: none;">
+                                        <input type="text" class="form-control" placeholder="Enter UPI ID (e.g., name@okhdfcbank)" disabled>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="payment-option" onclick="selectPaymentMethod('netbanking')">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="payment_method" id="netbanking" value="netbanking">
+                                        <label class="form-check-label" for="netbanking">
+                                            <i class="fas fa-university fa-2x text-info me-2"></i>
+                                            <strong>Net Banking</strong>
+                                        </label>
+                                    </div>
+                                    <div class="netbanking-details mt-2" id="netbankingDetails" style="display: none;">
+                                        <select class="form-select" disabled>
+                                            <option>Select Bank</option>
+                                            <option>SBI</option>
+                                            <option>HDFC Bank</option>
+                                            <option>ICICI Bank</option>
+                                            <option>Axis Bank</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="payment-option" onclick="selectPaymentMethod('wallet')">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="payment_method" id="wallet" value="wallet">
+                                        <label class="form-check-label" for="wallet">
+                                            <i class="fas fa-wallet fa-2x text-warning me-2"></i>
+                                            <strong>Digital Wallet</strong>
+                                        </label>
+                                    </div>
+                                    <div class="wallet-details mt-2" id="walletDetails" style="display: none;">
+                                        <select class="form-select" disabled>
+                                            <option>Select Wallet</option>
+                                            <option>Paytm</option>
+                                            <option>PhonePe</option>
+                                            <option>Amazon Pay</option>
+                                            <option>Mobikwik</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-12">
+                                <div class="payment-option" onclick="selectPaymentMethod('cash')">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="payment_method" id="cash" value="cash">
+                                        <label class="form-check-label" for="cash">
+                                            <i class="fas fa-money-bill-wave fa-2x text-success me-2"></i>
+                                            <strong>Pay at Bus Counter</strong>
+                                        </label>
+                                    </div>
+                                    <div class="cash-details mt-2 text-muted" id="cashDetails" style="display: none;">
+                                        <small>Pay in cash at the bus counter before boarding. Your seat will be reserved for 2 hours.</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg" id="payButton">
+                                <i class="fas fa-rupee-sign"></i> Pay ₹{{ total_amount|floatformat:2 }}
+                            </button>
+                            <a href="{% url 'traveller:select_seats' schedule.id %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Seat Selection
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .payment-option {
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        padding: 15px;
+        cursor: pointer;
+        transition: all 0.3s;
+        background: white;
+    }
+    
+    .payment-option:hover {
+        border-color: #1976d2;
+        box-shadow: 0 2px 8px rgba(25, 118, 210, 0.1);
+    }
+    
+    .payment-option.selected {
+        border-color: #28a745;
+        background: #f0f9f0;
+    }
+    
+    .card-details input,
+    .upi-details input,
+    .netbanking-details select,
+    .wallet-details select {
+        background: #f8f9fa;
+    }
+</style>
+
+<script>
+    function selectPaymentMethod(method) {
+        // Remove selected class from all options
+        document.querySelectorAll('.payment-option').forEach(opt => {
+            opt.classList.remove('selected');
+        });
+        
+        // Add selected class to clicked option
+        const selectedOption = event.currentTarget;
+        selectedOption.classList.add('selected');
+        
+        // Hide all details
+        document.getElementById('cardDetails').style.display = 'none';
+        document.getElementById('upiDetails').style.display = 'none';
+        document.getElementById('netbankingDetails').style.display = 'none';
+        document.getElementById('walletDetails').style.display = 'none';
+        document.getElementById('cashDetails').style.display = 'none';
+        
+        // Show selected payment method details
+        if (method === 'card') {
+            document.getElementById('cardDetails').style.display = 'block';
+        } else if (method === 'upi') {
+            document.getElementById('upiDetails').style.display = 'block';
+        } else if (method === 'netbanking') {
+            document.getElementById('netbankingDetails').style.display = 'block';
+        } else if (method === 'wallet') {
+            document.getElementById('walletDetails').style.display = 'block';
+        } else if (method === 'cash') {
+            document.getElementById('cashDetails').style.display = 'block';
+        }
+    }
+    
+    // Add loading state on form submit
+    document.getElementById('paymentForm').addEventListener('submit', function(e) {
+        const selectedMethod = document.querySelector('input[name="payment_method"]:checked');
+        if (!selectedMethod) {
+            e.preventDefault();
+            alert('Please select a payment method');
+            return;
+        }
+        
+        const payButton = document.getElementById('payButton');
+        payButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        payButton.disabled = true;
+    });
+</script>
+{% endblock %}

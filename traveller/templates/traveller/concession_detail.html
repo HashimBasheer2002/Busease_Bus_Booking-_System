@@ -1,0 +1,523 @@
+{% extends 'traveller/base.html' %}
+{% load static %}
+
+{% block title %}Concession Card Details - BusEase{% endblock %}
+
+{% block extra_css %}
+<style>
+    .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+    .status-pending { background: #fff3e0; color: #ff9800; }
+    .status-approved { background: #e8f5e9; color: #4caf50; }
+    .status-rejected { background: #ffebee; color: #f44336; }
+    .status-active { background: #e3f2fd; color: #2196f3; }
+    
+    .detail-section {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .detail-label {
+        color: #6c757d;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+    }
+    
+    .detail-value {
+        font-size: 16px;
+        font-weight: 500;
+        color: #333;
+    }
+    
+    .qr-code-container {
+        text-align: center;
+        padding: 20px;
+        background: white;
+        border-radius: 10px;
+        border: 2px solid #1a73e8;
+    }
+    
+    .qr-code {
+        display: inline-block;
+        padding: 10px;
+        background: white;
+    }
+    
+    .qr-code img {
+        width: 150px;
+        height: 150px;
+    }
+    
+    .action-buttons {
+        margin-top: 30px;
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .btn-download {
+        background: linear-gradient(135deg, #28a745, #1e7e34);
+        color: white;
+        padding: 12px 30px;
+        font-size: 16px;
+    }
+    
+    .btn-download:hover {
+        background: linear-gradient(135deg, #1e7e34, #155724);
+        color: white;
+    }
+    
+    .btn-print {
+        background: linear-gradient(135deg, #17a2b8, #0f6b7a);
+        color: white;
+    }
+    
+    .btn-history {
+        background: linear-gradient(135deg, #6c757d, #5a6268);
+        color: white;
+    }
+    
+    .btn-history:hover {
+        background: linear-gradient(135deg, #5a6268, #4e555b);
+        color: white;
+    }
+    
+    .btn-renew {
+        background: linear-gradient(135deg, #ff9800, #f57c00);
+        color: white;
+    }
+    
+    .btn-renew:hover {
+        background: linear-gradient(135deg, #f57c00, #e65100);
+        color: white;
+    }
+    
+    .expiry-warning {
+        background: #fff3e0;
+        border-left: 4px solid #ff9800;
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+    }
+    
+    .expiry-urgent {
+        background: #ffebee;
+        border-left-color: #f44336;
+    }
+    
+    .document-list {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    
+    .document-item {
+        transition: all 0.3s ease;
+        border-left: 3px solid transparent;
+    }
+    
+    .document-item:hover {
+        background-color: #f8f9fa;
+        border-left-color: #1a73e8;
+        transform: translateX(5px);
+    }
+    
+    @media (max-width: 768px) {
+        .action-buttons {
+            flex-direction: column;
+        }
+        .action-buttons .btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'traveller:dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'traveller:concession_list' %}">My Concession Cards</a></li>
+            <li class="breadcrumb-item active">Card Details</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <!-- Main Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-id-card text-primary me-2"></i>
+                        {{ concession.get_card_type_display }}
+                    </h5>
+                    <span class="status-badge status-{{ concession.status }}">
+                        <i class="fas fa-{% if concession.status == 'approved' %}check-circle{% elif concession.status == 'active' %}check-circle{% elif concession.status == 'pending' %}clock{% elif concession.status == 'rejected' %}times-circle{% endif %} me-1"></i>
+                        {{ concession.get_status_display }}
+                    </span>
+                </div>
+                
+                <div class="card-body">
+                    
+
+                    <!-- Personal Information -->
+                    <div class="detail-section">
+                        <h6 class="text-primary mb-3">
+                            <i class="fas fa-user me-2"></i>Personal Information
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <div class="detail-label">Full Name</div>
+                                <div class="detail-value">{{ concession.full_name }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="detail-label">Date of Birth</div>
+                                <div class="detail-value">{{ concession.date_of_birth|date:"d M Y" }} (Age: {{ concession.age }})</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="detail-label">Gender</div>
+                                <div class="detail-value">{{ concession.get_gender_display }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="detail-label">Phone Number</div>
+                                <div class="detail-value">{{ concession.phone_number }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="detail-label">Email Address</div>
+                                <div class="detail-value">{{ concession.email }}</div>
+                            </div>
+                            {% if concession.alternate_phone %}
+                            <div class="col-sm-6">
+                                <div class="detail-label">Alternate Phone</div>
+                                <div class="detail-value">{{ concession.alternate_phone }}</div>
+                            </div>
+                            {% endif %}
+                            <div class="col-12">
+                                <div class="detail-label">Residential Address</div>
+                                <div class="detail-value">{{ concession.address }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Route Information -->
+                    <div class="detail-section">
+                        <h6 class="text-primary mb-3">
+                            <i class="fas fa-route me-2"></i>Route Information
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <div class="detail-label">Starting Point (Source)</div>
+                                <div class="detail-value">{{ concession.source }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="detail-label">Destination</div>
+                                <div class="detail-value">{{ concession.destination }}</div>
+                            </div>
+                            {% if concession.preferred_route %}
+                            <div class="col-12">
+                                <div class="detail-label">Preferred Route</div>
+                                <div class="detail-value">{{ concession.preferred_route }}</div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Reason Description -->
+                    {% if concession.reason_description %}
+                    <div class="detail-section">
+                        <h6 class="text-primary mb-3">
+                            <i class="fas fa-pen-alt me-2"></i>Reason for Application
+                        </h6>
+                        <div class="detail-value">{{ concession.reason_description }}</div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Validity Information (for approved cards) -->
+                    {% if concession.status == 'approved' or concession.status == 'active' %}
+                    <div class="detail-section">
+                        <h6 class="text-primary mb-3">
+                            <i class="fas fa-calendar-alt me-2"></i>Validity Period
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <div class="detail-label">Valid From</div>
+                                <div class="detail-value">{{ concession.valid_from|date:"d M Y" }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="detail-label">Valid Until</div>
+                                <div class="detail-value">{{ concession.valid_until|date:"d M Y" }}</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Expiry Warning and Renewal Button -->
+                        {% if concession.status == 'approved' or concession.status == 'active' %}
+                            {% if concession.valid_until %}
+                                {% with days_left=concession.valid_until|timeuntil %}
+                                {% if "day" in days_left %}
+                                    {% with days_num=days_left|slice:":2"|add:"0" %}
+                                    {% if days_num <= 30 %}
+                                    <div class="expiry-warning {% if days_num <= 7 %}expiry-urgent{% endif %} mt-3">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                        <strong>⚠️ Expires in {{ days_left }}</strong>
+                                        <div class="mt-2">
+                                            <a href="{% url 'traveller:renew_concession' concession.id %}" class="btn btn-sm btn-renew">
+                                                <i class="fas fa-sync-alt"></i> Renew Now
+                                            </a>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    {% endwith %}
+                                {% endif %}
+                                {% endwith %}
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <!-- QR CODE SECTION -->
+                    {% if concession.status == 'approved' or concession.status == 'active' %}
+                    <div class="detail-section">
+                        <h6 class="text-primary mb-3">
+                            <i class="fas fa-qrcode me-2"></i>QR Code for Verification
+                        </h6>
+                        <div class="qr-code-container">
+                            <div class="qr-code">
+                                {% if concession.qr_code %}
+                                    <img src="{{ concession.qr_code.url }}" alt="QR Code" style="width: 150px; height: 150px;">
+                                {% else %}
+                                    <div style="width: 150px; height: 150px; background: #f0f0f0; display: flex; align-items: center; justify-content: center; border-radius: 10px;">
+                                        <i class="fas fa-qrcode fa-4x text-muted"></i>
+                                    </div>
+                                    <p class="text-muted mt-2 small">QR code will be generated on approval</p>
+                                {% endif %}
+                            </div>
+                            <p class="mt-3 mb-0 small text-muted">
+                                <i class="fas fa-info-circle"></i> Show this QR code to the conductor for verification
+                            </p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Documents Section -->
+                    <div class="detail-section">
+                        <h6 class="text-primary mb-3">
+                            <i class="fas fa-file-alt me-2"></i>Uploaded Documents
+                        </h6>
+                        <div class="row g-3">
+                            {% if concession.photo %}
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-camera fa-2x text-primary mb-2"></i>
+                                        <p class="mb-1 small">Photo</p>
+                                        <a href="{{ concession.photo.url }}" target="_blank" class="btn btn-sm btn-outline-primary">View</a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if concession.id_proof %}
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-id-card fa-2x text-primary mb-2"></i>
+                                        <p class="mb-1 small">ID Proof</p>
+                                        <a href="{{ concession.id_proof.url }}" target="_blank" class="btn btn-sm btn-outline-primary">View</a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if concession.student_id_proof %}
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-graduation-cap fa-2x text-primary mb-2"></i>
+                                        <p class="mb-1 small">Student ID</p>
+                                        <a href="{{ concession.student_id_proof.url }}" target="_blank" class="btn btn-sm btn-outline-primary">View</a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if concession.age_proof %}
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-calendar-alt fa-2x text-primary mb-2"></i>
+                                        <p class="mb-1 small">Age Proof</p>
+                                        <a href="{{ concession.age_proof.url }}" target="_blank" class="btn btn-sm btn-outline-primary">View</a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if concession.disability_certificate %}
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-file-medical fa-2x text-primary mb-2"></i>
+                                        <p class="mb-1 small">Disability Certificate</p>
+                                        <a href="{{ concession.disability_certificate.url }}" target="_blank" class="btn btn-sm btn-outline-primary">View</a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if concession.income_certificate %}
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-file-invoice-dollar fa-2x text-primary mb-2"></i>
+                                        <p class="mb-1 small">Income Certificate</p>
+                                        <a href="{{ concession.income_certificate.url }}" target="_blank" class="btn btn-sm btn-outline-primary">View</a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Application Timeline -->
+                    <div class="detail-section">
+                        <h6 class="text-primary mb-3">
+                            <i class="fas fa-history me-2"></i>Application Timeline
+                        </h6>
+                        <div class="timeline">
+                            <div class="d-flex mb-3">
+                                <div class="me-3">
+                                    <i class="fas fa-circle text-primary"></i>
+                                </div>
+                                <div>
+                                    <strong>Application Submitted</strong>
+                                    <br>
+                                    <small class="text-muted">{{ concession.applied_date|date:"d M Y H:i" }}</small>
+                                </div>
+                            </div>
+                            
+                            {% if concession.reviewed_date %}
+                            <div class="d-flex mb-3">
+                                <div class="me-3">
+                                    <i class="fas fa-circle {% if concession.status == 'approved' %}text-success{% elif concession.status == 'rejected' %}text-danger{% else %}text-warning{% endif %}"></i>
+                                </div>
+                                <div>
+                                    <strong>Application Reviewed</strong>
+                                    <br>
+                                    <small class="text-muted">{{ concession.reviewed_date|date:"d M Y" }}</small>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if concession.status == 'approved' and concession.valid_from %}
+                            <div class="d-flex">
+                                <div class="me-3">
+                                    <i class="fas fa-circle text-success"></i>
+                                </div>
+                                <div>
+                                    <strong>Card Activated</strong>
+                                    <br>
+                                    <small class="text-muted">{{ concession.valid_from|date:"d M Y" }}</small>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Rejection Reason (if rejected) -->
+                    {% if concession.rejection_reason %}
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Rejection Reason:</strong> {{ concession.rejection_reason }}
+                    </div>
+                    {% endif %}
+
+                    <!-- Admin Notes (if any) -->
+                    {% if concession.admin_notes %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-sticky-note me-2"></i>
+                        <strong>Admin Notes:</strong> {{ concession.admin_notes }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- ACTION BUTTONS - All action buttons here -->
+            <div class="card mt-4 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Actions</h5>
+                    
+                    <div class="action-buttons">
+                        <!-- Download Button -->
+                        {% if concession.status == 'approved' or concession.status == 'active' %}
+                        <a href="{% url 'traveller:download_card' concession.id %}" class="btn btn-success btn-download" target="_blank">
+                            <i class="fas fa-download me-2"></i> Download Concession Card (PDF)
+                        </a>
+                        {% endif %}
+                        
+                        <!-- Print Button -->
+                        <button onclick="window.print()" class="btn btn-info btn-print">
+                            <i class="fas fa-print me-2"></i> Print Card
+                        </button>
+                        
+                        <!-- RENEWAL HISTORY BUTTON - ADDED HERE -->
+                        {% if concession.renewals.count > 0 %}
+                        <a href="{% url 'traveller:renewal_history' concession.id %}" class="btn btn-history">
+                            <i class="fas fa-history me-2"></i> Renewal History ({{ concession.renewals.count }})
+                        </a>
+                        {% endif %}
+                        
+                        <!-- Renew Button (if expiring) -->
+                        {% if concession.status == 'approved' or concession.status == 'active' %}
+                            {% if concession.valid_until %}
+                                {% with days_left=concession.valid_until|timeuntil %}
+                                {% if "day" in days_left %}
+                                    {% with days_num=days_left|slice:":2"|add:"0" %}
+                                    {% if days_num <= 30 %}
+                                    <a href="{% url 'traveller:renew_concession' concession.id %}" class="btn btn-renew">
+                                        <i class="fas fa-sync-alt me-2"></i> Renew Now
+                                    </a>
+                                    {% endif %}
+                                    {% endwith %}
+                                {% endif %}
+                                {% endwith %}
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    
+                    {% if concession.renewals.count == 0 and concession.status == 'approved' %}
+                    <div class="mt-3 text-center">
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle"></i> This card has no renewal history yet.
+                        </small>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-qrcode"></i> The PDF includes a QR code for easy verification
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Back Button -->
+            <div class="text-center mt-4">
+                <a href="{% url 'traveller:concession_list' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i> Back to My Concession Cards
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

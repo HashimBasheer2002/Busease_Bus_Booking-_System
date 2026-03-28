@@ -1,0 +1,300 @@
+{% extends 'traveller/base.html' %}
+{% load static %}
+
+{% block title %}Complaint Details{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-1">Complaint #{{ complaint.id }}</h4>
+                            <p class="mb-0">View and track your complaint status</p>
+                        </div>
+                        <a href="{% url 'traveller:my_complaints' %}" class="btn btn-light">
+                            <i class="fas fa-arrow-left"></i> Back to Complaints
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Main Complaint Details -->
+        <div class="col-md-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">{{ complaint.subject }}</h5>
+                    <span class="badge bg-{% if complaint.status == 'pending' %}warning{% elif complaint.status == 'in_progress' %}info{% elif complaint.status == 'resolved' %}success{% else %}secondary{% endif %} fs-6 p-2">
+                        {{ complaint.get_status_display }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1">Complaint Type</p>
+                            <p class="fw-bold">{{ complaint.get_complaint_type_display }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1">Filed On</p>
+                            <p class="fw-bold">{{ complaint.created_at|date:"d M Y, h:i A" }}</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <p class="text-muted mb-1">Description</p>
+                        <div class="p-3 bg-light rounded">
+                            {{ complaint.description|linebreaks }}
+                        </div>
+                    </div>
+
+                    {% if complaint.bus or complaint.booking %}
+                    <div class="mb-4">
+                        <h6 class="mb-3">Related Journey</h6>
+                        <div class="row">
+                            {% if complaint.bus %}
+                            <div class="col-md-6">
+                                <p class="text-muted mb-1">Bus</p>
+                                <p class="fw-bold">{{ complaint.bus.bus_name }} ({{ complaint.bus.bus_number }})</p>
+                            </div>
+                            {% endif %}
+                            {% if complaint.travel_date %}
+                            <div class="col-md-6">
+                                <p class="text-muted mb-1">Travel Date</p>
+                                <p class="fw-bold">{{ complaint.travel_date|date:"d M Y" }}</p>
+                            </div>
+                            {% endif %}
+                            {% if complaint.route_details %}
+                            <div class="col-12 mt-2">
+                                <p class="text-muted mb-1">Route</p>
+                                <p class="fw-bold">{{ complaint.route_details }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Evidence Section -->
+            {% if complaint.photo_1 or complaint.photo_2 or complaint.photo_3 or complaint.video %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-paperclip me-2"></i>Evidence Attached</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% if complaint.photo_1 %}
+                        <div class="col-md-4 mb-3">
+                            <div class="card">
+                                <img src="{{ complaint.photo_1.url }}" class="card-img-top" alt="Evidence 1" style="height: 150px; object-fit: cover;">
+                                <div class="card-body p-2">
+                                    <a href="{{ complaint.photo_1.url }}" target="_blank" class="btn btn-sm btn-outline-primary w-100">
+                                        <i class="fas fa-eye"></i> View Photo
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if complaint.photo_2 %}
+                        <div class="col-md-4 mb-3">
+                            <div class="card">
+                                <img src="{{ complaint.photo_2.url }}" class="card-img-top" alt="Evidence 2" style="height: 150px; object-fit: cover;">
+                                <div class="card-body p-2">
+                                    <a href="{{ complaint.photo_2.url }}" target="_blank" class="btn btn-sm btn-outline-primary w-100">
+                                        <i class="fas fa-eye"></i> View Photo
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if complaint.photo_3 %}
+                        <div class="col-md-4 mb-3">
+                            <div class="card">
+                                <img src="{{ complaint.photo_3.url }}" class="card-img-top" alt="Evidence 3" style="height: 150px; object-fit: cover;">
+                                <div class="card-body p-2">
+                                    <a href="{{ complaint.photo_3.url }}" target="_blank" class="btn btn-sm btn-outline-primary w-100">
+                                        <i class="fas fa-eye"></i> View Photo
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if complaint.video %}
+                        <div class="col-md-6 mb-3">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-video fa-3x text-danger mb-2"></i>
+                                    <p class="mb-2">Video Evidence</p>
+                                    <a href="{{ complaint.video.url }}" target="_blank" class="btn btn-sm btn-outline-danger">
+                                        <i class="fas fa-play"></i> Play Video
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-md-4">
+            <!-- Status Timeline -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Status Timeline</h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-primary"></div>
+                            <div class="timeline-content">
+                                <h6 class="mb-1">Complaint Filed</h6>
+                                <small class="text-muted">{{ complaint.created_at|date:"d M Y, h:i A" }}</small>
+                            </div>
+                        </div>
+                        
+                        {% if complaint.status != 'pending' %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-info"></div>
+                            <div class="timeline-content">
+                                <h6 class="mb-1">Under Review</h6>
+                                <small class="text-muted">{{ complaint.updated_at|date:"d M Y, h:i A" }}</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if complaint.status == 'resolved' %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-success"></div>
+                            <div class="timeline-content">
+                                <h6 class="mb-1">Resolved</h6>
+                                <small class="text-muted">{{ complaint.resolved_at|date:"d M Y, h:i A" }}</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if complaint.status == 'rejected' %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-danger"></div>
+                            <div class="timeline-content">
+                                <h6 class="mb-1">Rejected</h6>
+                                <small class="text-muted">{{ complaint.updated_at|date:"d M Y, h:i A" }}</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Response -->
+            {% if complaint.admin_notes %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-reply me-2"></i>Admin Response</h5>
+                </div>
+                <div class="card-body">
+                    <div class="p-3 bg-light rounded">
+                        {{ complaint.admin_notes|linebreaks }}
+                    </div>
+                    {% if complaint.resolved_at %}
+                    <p class="text-muted small mt-2 mb-0">
+                        Responded on: {{ complaint.resolved_at|date:"d M Y, h:i A" }}
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Actions -->
+            {% if complaint.status == 'pending' %}
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <button type="button" class="btn btn-danger w-100" onclick="confirmCancel({{ complaint.id }})">
+                        <i class="fas fa-times"></i> Cancel Complaint
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Cancel Modal -->
+<div class="modal fade" id="cancelModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Cancel Complaint</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to cancel this complaint?</p>
+            </div>
+            <div class="modal-footer">
+                <form id="cancelForm" method="POST" action="{% url 'traveller:cancel_complaint' complaint.id %}">
+                    {% csrf_token %}
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No, Keep It</button>
+                    <button type="submit" class="btn btn-danger">Yes, Cancel</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+    
+    .timeline-item {
+        position: relative;
+        padding-bottom: 20px;
+    }
+    
+    .timeline-item:last-child {
+        padding-bottom: 0;
+    }
+    
+    .timeline-marker {
+        position: absolute;
+        left: -30px;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        top: 3px;
+    }
+    
+    .timeline-item:not(:last-child)::before {
+        content: '';
+        position: absolute;
+        left: -23px;
+        top: 18px;
+        bottom: 0;
+        width: 2px;
+        background: #e9ecef;
+    }
+    
+    .timeline-content {
+        padding-left: 5px;
+    }
+</style>
+
+<script>
+    function confirmCancel(complaintId) {
+        var modal = new bootstrap.Modal(document.getElementById('cancelModal'));
+        modal.show();
+    }
+</script>
+{% endblock %}

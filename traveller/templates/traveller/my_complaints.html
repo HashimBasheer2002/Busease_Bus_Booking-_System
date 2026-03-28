@@ -1,0 +1,149 @@
+{% extends 'traveller/base.html' %}
+{% load static %}
+
+{% block title %}My Complaints{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-1">My Complaints</h4>
+                            <p class="mb-0">Track and manage your complaints</p>
+                        </div>
+                        <a href="{% url 'traveller:file_complaint' %}" class="btn btn-light">
+                            <i class="fas fa-plus"></i> New Complaint
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <h3 class="text-primary">{{ total }}</h3>
+                    <p class="text-muted">Total Complaints</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <h3 class="text-warning">{{ pending }}</h3>
+                    <p class="text-muted">Pending</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <h3 class="text-info">{{ in_progress }}</h3>
+                    <p class="text-muted">In Progress</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <h3 class="text-success">{{ resolved }}</h3>
+                    <p class="text-muted">Resolved</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Filter Tabs -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <ul class="nav nav-tabs">
+                        <li class="nav-item">
+                            <a class="nav-link {% if status_filter == '' %}active{% endif %}" 
+                               href="?">All</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if status_filter == 'pending' %}active{% endif %}" 
+                               href="?status=pending">Pending</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if status_filter == 'in_progress' %}active{% endif %}" 
+                               href="?status=in_progress">In Progress</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if status_filter == 'resolved' %}active{% endif %}" 
+                               href="?status=resolved">Resolved</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Complaints List -->
+    <div class="row">
+        <div class="col-12">
+            {% for complaint in complaints %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="d-flex justify-content-between">
+                                <h5>{{ complaint.subject }}</h5>
+                                <span class="badge bg-{% if complaint.status == 'pending' %}warning{% elif complaint.status == 'in_progress' %}info{% elif complaint.status == 'resolved' %}success{% else %}secondary{% endif %}">
+                                    {{ complaint.get_status_display }}
+                                </span>
+                            </div>
+                            <p class="text-muted small mb-2">
+                                <i class="fas fa-tag"></i> {{ complaint.get_complaint_type_display }} |
+                                <i class="fas fa-calendar"></i> {{ complaint.created_at|date:"d M Y, h:i A" }}
+                            </p>
+                            <p class="mb-2">{{ complaint.description|truncatechars:150 }}</p>
+                            
+                            {% if complaint.photo_1 or complaint.photo_2 or complaint.photo_3 or complaint.video %}
+                            <div class="mb-2">
+                                {% if complaint.photo_1 %}<i class="fas fa-image text-primary me-2"></i>{% endif %}
+                                {% if complaint.photo_2 %}<i class="fas fa-image text-primary me-2"></i>{% endif %}
+                                {% if complaint.photo_3 %}<i class="fas fa-image text-primary me-2"></i>{% endif %}
+                                {% if complaint.video %}<i class="fas fa-video text-danger me-2"></i>{% endif %}
+                                <small class="text-muted">Evidence attached</small>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <a href="{% url 'traveller:complaint_detail' complaint.id %}" 
+                               class="btn btn-outline-primary">
+                                <i class="fas fa-eye"></i> View Details
+                            </a>
+                            {% if complaint.status == 'pending' %}
+                            <a href="{% url 'traveller:cancel_complaint' complaint.id %}" 
+                               class="btn btn-outline-danger">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-5">
+                <i class="fas fa-exclamation-circle fa-4x text-muted mb-3"></i>
+                <h5>No complaints found</h5>
+                <p class="text-muted">You haven't filed any complaints yet.</p>
+                <a href="{% url 'traveller:file_complaint' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> File a Complaint
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

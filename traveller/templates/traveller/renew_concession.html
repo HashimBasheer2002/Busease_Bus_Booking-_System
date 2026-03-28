@@ -1,0 +1,83 @@
+{% extends 'traveller/base.html' %}
+{% load static %}
+
+{% block title %}Renew Concession Card - BusEase{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-warning">
+                    <h4 class="mb-0 text-dark">
+                        <i class="fas fa-sync-alt me-2"></i> Renew Concession Card
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Your card is about to expire. Renew it to continue enjoying the benefits.
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card border-secondary">
+                                <div class="card-header bg-secondary text-white">
+                                    <i class="fas fa-id-card me-2"></i> Current Card Details
+                                </div>
+                                <div class="card-body">
+                                    <p><strong>Card Number:</strong> {{ concession.card_number }}</p>
+                                    <p><strong>Card Type:</strong> {{ concession.get_card_type_display }}</p>
+                                    <p><strong>Valid From:</strong> {{ concession.valid_from|date:"d M Y" }}</p>
+                                    <p><strong>Valid Until:</strong> {{ concession.valid_until|date:"d M Y" }}</p>
+                                    <p><strong>Days Remaining:</strong> 
+                                        <span class="badge bg-warning text-dark">{{ days_left }} days</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card border-success">
+                                <div class="card-header bg-success text-white">
+                                    <i class="fas fa-calendar-plus me-2"></i> New Card Details
+                                </div>
+                                <div class="card-body">
+                                    <p><strong>Card Number:</strong> {{ concession.card_number }} <span class="badge bg-info">Same</span></p>
+                                    <p><strong>Card Type:</strong> {{ concession.get_card_type_display }}</p>
+                                    <p><strong>Valid From:</strong> {{ new_valid_from|date:"d M Y" }}</p>
+                                    <p><strong>Valid Until:</strong> {{ new_valid_until|date:"d M Y" }}</p>
+                                    <p><strong>New Validity:</strong> 1 year</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Note:</strong> 
+                        <ul class="mb-0 mt-2">
+                            <li>Renewal is free of charge</li>
+                            <li>Your card number remains the same</li>
+                            <li>The QR code will still work</li>
+                            <li>You can download the updated card after renewal</li>
+                        </ul>
+                    </div>
+                    
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-success btn-lg px-4">
+                                <i class="fas fa-check-circle me-2"></i> Confirm Renewal
+                            </button>
+                            <a href="{% url 'traveller:concession_detail' concession.id %}" class="btn btn-secondary btn-lg px-4 ms-2">
+                                <i class="fas fa-times-circle me-2"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

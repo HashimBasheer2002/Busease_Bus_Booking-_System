@@ -1,0 +1,239 @@
+{% extends 'adminpanel/base_admin.html' %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+{% block active_page %}dashboard{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <i class="fas fa-route"></i>
+        </div>
+        <div class="stat-info">
+            <h6>Total Routes</h6>
+            <h3>{{ total_routes }}</h3>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+            <i class="fas fa-clock"></i>
+        </div>
+        <div class="stat-info">
+            <h6>Pending Routes</h6>
+            <h3>{{ pending_routes_count }}</h3>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+            <i class="fas fa-bus"></i>
+        </div>
+        <div class="stat-info">
+            <h6>Total Buses</h6>
+            <h3>{{ total_buses }}</h3>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-info">
+            <h6>Approved Buses</h6>
+            <h3>{{ approved_buses_count }}</h3>
+        </div>
+    </div>
+</div>
+<!-- Add this with your other stat cards -->
+<div class="col-md-3">
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);">
+            <i class="fas fa-id-card"></i>
+        </div>
+        <div class="stat-info">
+            <h6>Pending Concessions</h6>
+            <h3>{{ pending_concessions_count }}</h3>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Pending Routes -->
+<div class="table-container">
+    <div class="table-header">
+        <h5><i class="fas fa-clock text-warning"></i> Recent Pending Routes</h5>
+        <a href="{% url 'adminpanel:admin_route_approvals' %}" class="btn btn-sm btn-primary">View All</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Route Name</th>
+                    <th>Source</th>
+                    <th>Destination</th>
+                    <th>Owner</th>
+                    <th>Submitted</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for route in pending_routes|slice:":5" %}
+                <tr>
+                    <td>{{ route.route_name }}</td>
+                    <td>{{ route.source_name }}</td>
+                    <td>{{ route.destination_name }}</td>
+                    <td>{{ route.owner.username }}</td>
+                    <td>{{ route.created_at|date:"d M Y" }}</td>
+                    <td>
+                        <a href="{% url 'adminpanel:admin_route_detail' route.id %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center">No pending routes</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Recent Pending Owners -->
+<div class="table-container">
+    <div class="table-header">
+        <h5><i class="fas fa-clock text-warning"></i> Recent Owner Applications</h5>
+        <a href="{% url 'adminpanel:admin_owner_approvals' %}" class="btn btn-sm btn-primary">View All</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Company</th>
+                    <th>Owner</th>
+                    <th>Phone</th>
+                    <th>License</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for owner in pending_owners|slice:":5" %}
+                <tr>
+                    <td>{{ owner.company_name }}</td>
+                    <td>{{ owner.owner.username }}</td>
+                    <td>{{ owner.phone_number }}</td>
+                    <td>{{ owner.license_number }}</td>
+                    <td>
+                        <a href="{% url 'adminpanel:admin_owner_detail' owner.id %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-eye"></i> Review
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center">No pending applications</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Recent Complaints Section -->
+<div class="table-container">
+    <div class="table-header">
+        <h5><i class="fas fa-exclamation-circle text-warning"></i> Recent Complaints</h5>
+        <a href="{% url 'adminpanel:admin_complaints' %}" class="btn btn-sm btn-primary">View All</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Traveller</th>
+                    <th>Type</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for complaint in recent_complaints %}
+                <tr>
+                    <td>#{{ complaint.id }}</td>
+                    <td>{{ complaint.traveller.username }}</td>
+                    <td>{{ complaint.get_complaint_type_display }}</td>
+                    <td>{{ complaint.subject|truncatechars:30 }}</td>
+                    <td>
+                        <span class="badge bg-{% if complaint.status == 'pending' %}warning{% elif complaint.status == 'in_progress' %}info{% elif complaint.status == 'resolved' %}success{% else %}secondary{% endif %}">
+                            {{ complaint.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ complaint.created_at|date:"d M Y" }}</td>
+                    <td>
+                        <a href="{% url 'adminpanel:admin_complaint_detail' complaint.id %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">No complaints found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+<!-- Recent Concession Applications -->
+<div class="table-container">
+    <div class="table-header">
+        <h5><i class="fas fa-id-card text-info"></i> Recent Concession Applications</h5>
+        <a href="{% url 'adminpanel:admin_concessions' %}" class="btn btn-sm btn-info">View All</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Applicant</th>
+                    <th>Card Type</th>
+                    <th>Phone</th>
+                    <th>Applied</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for concession in recent_concessions %}
+                <tr>
+                    <td>#{{ concession.id }}</td>
+                    <td><strong>{{ concession.full_name }}</strong></td>
+                    <td>{{ concession.get_card_type_display }}</td>
+                    <td>{{ concession.phone_number }}</td>
+                    <td>{{ concession.applied_date|date:"d M Y" }}</td>
+                    <td>
+                        <span class="badge bg-{% if concession.status == 'pending' %}warning{% elif concession.status == 'approved' %}success{% else %}danger{% endif %}">
+                            {{ concession.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{% url 'adminpanel:admin_concession_detail' concession.id %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-eye"></i> Review
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">No concession applications</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,539 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ bus.bus_name }} - Bus Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #0d47a1;
+            --primary-light: #e8f0fe;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --info: #17a2b8;
+            --gray: #6c757d;
+            --light: #f8f9fa;
+            --white: #ffffff;
+            --dark: #202124;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        .navbar-custom {
+            background: var(--white);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            padding: 12px 0;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary) !important;
+        }
+
+        .navbar-brand i {
+            color: var(--primary);
+            margin-right: 8px;
+        }
+
+        .navbar-text {
+            color: var(--gray) !important;
+        }
+
+        .btn-outline-light {
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            background: transparent;
+            border-radius: 30px;
+            transition: all 0.3s;
+        }
+
+        .btn-outline-light:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        /* Back Button */
+        .btn-back {
+            background: var(--white);
+            color: var(--primary);
+            border: none;
+            border-radius: 40px;
+            padding: 10px 24px;
+            font-weight: 500;
+            transition: all 0.3s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .btn-back:hover {
+            transform: translateX(-5px);
+            box-shadow: 0 5px 15px rgba(26,115,232,0.2);
+        }
+
+        /* Cards */
+        .info-card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+            background: var(--white);
+        }
+
+        .card-header {
+            border: none;
+            padding: 18px 25px;
+            font-weight: 600;
+        }
+
+        .card-header.bg-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
+        }
+
+        .card-header.bg-success {
+            background: linear-gradient(135deg, var(--success) 0%, #1e7e34 100%) !important;
+        }
+
+        .card-header.bg-info {
+            background: linear-gradient(135deg, var(--info) 0%, #0f6b7a 100%) !important;
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Tables */
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table th {
+            font-weight: 600;
+            color: var(--gray);
+            border: none;
+            padding: 12px 0;
+            width: 35%;
+        }
+
+        .table td {
+            color: var(--dark);
+            border: none;
+            padding: 12px 0;
+        }
+
+        .table code {
+            background: var(--primary-light);
+            padding: 4px 8px;
+            border-radius: 6px;
+            color: var(--primary);
+            font-size: 0.85rem;
+        }
+
+        /* Amenity Badge */
+        .amenity-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            background: var(--primary-light);
+            border-radius: 30px;
+            font-size: 0.8rem;
+            color: var(--primary);
+            border: 1px solid rgba(26,115,232,0.2);
+        }
+
+        /* Document Card */
+        .doc-card {
+            background: var(--light);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s;
+            border: 1px solid #e9ecef;
+        }
+
+        .doc-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            border-color: var(--primary-light);
+        }
+
+        .doc-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .doc-icon.pdf { color: #dc3545; }
+        .doc-icon.image { color: var(--primary); }
+
+        .btn-view {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            border-radius: 30px;
+            padding: 6px 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-view:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Bus Icon */
+        .bus-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--primary-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bus-icon i {
+            font-size: 2.5rem;
+            color: var(--primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 20px;
+            }
+            
+            .card-body {
+                padding: 20px;
+            }
+            
+            .card-header {
+                padding: 15px 20px;
+            }
+            
+            .table th, .table td {
+                padding: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'owner_dashboard' %}">
+                <i class="fas fa-bus"></i> BusEase
+            </a>
+            <div class="ms-auto d-flex align-items-center gap-3">
+                <span class="navbar-text">
+                    <i class="fas fa-user-circle"></i> {{ request.user.username }}
+                </span>
+                <a href="{% url 'logout' %}" class="btn btn-outline-light">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <!-- Back Button -->
+        <div class="mb-4">
+            <a href="{% url 'owner_dashboard' %}" class="btn btn-back">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+
+        <!-- Bus Header Card -->
+        <div class="info-card mb-4">
+            <div class="card-body p-4">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="bus-icon">
+                                <i class="fas fa-bus"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-primary mb-1">{{ bus.bus_name }}</h2>
+                                <p class="text-muted mb-0">
+                                    <i class="fas fa-hashtag"></i> Bus Number: <strong class="text-primary">{{ bus.bus_number }}</strong>
+                                </p>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="status-badge status-{{ bus.verification_status }}">
+                                {% if bus.verification_status == 'approved' %}
+                                    <i class="fas fa-check-circle"></i> Approved
+                                {% elif bus.verification_status == 'pending' %}
+                                    <i class="fas fa-clock"></i> Pending Approval
+                                {% else %}
+                                    <i class="fas fa-times-circle"></i> Rejected
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                        <div class="text-muted">
+                            <small>Registered on</small>
+                            <p class="mb-0 fw-bold">{{ bus.created_at|date:"d M Y" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Bus Details Column -->
+            <div class="col-md-6">
+                <div class="info-card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-info-circle"></i> Bus Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table">
+                            <tr>
+                                <th><i class="fas fa-tag"></i> Bus Name:</th>
+                                <td><strong>{{ bus.bus_name }}</strong></td>
+                            </tr>
+                            <tr>
+                                <th><i class="fas fa-hashtag"></i> Bus Number:</th>
+                                <td><code>{{ bus.bus_number }}</code></td>
+                            </tr>
+                            <tr>
+                                <th><i class="fas fa-cog"></i> Bus Type:</th>
+                                <td>{{ bus.bus_type }}</td>
+                            </tr>
+                            <tr>
+                                <th><i class="fas fa-chair"></i> Total Seats:</th>
+                                <td><span class="badge bg-primary bg-opacity-10 text-primary">{{ bus.total_seats }} seats</span></td>
+                            </tr>
+                            <tr>
+                                <th><i class="fas fa-calendar"></i> Created On:</th>
+                                <td>{{ bus.created_at|date:"d M Y, h:i A" }}</td>
+                            </tr>
+                            <tr>
+                                <th><i class="fas fa-sync-alt"></i> Last Updated:</th>
+                                <td>{{ bus.updated_at|date:"d M Y, h:i A" }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Route Information Column -->
+            <div class="col-md-6">
+                <div class="info-card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-route"></i> Route Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="text-success mb-3">{{ bus.route.route_name }}</h6>
+                        <table class="table">
+                            <tr>
+                                <th><i class="fas fa-play text-success"></i> Source:</th>
+                                <td>{{ bus.route.source_name }}</td>
+                            </tr>
+                            <tr>
+                                <th><i class="fas fa-flag-checkered text-danger"></i> Destination:</th>
+                                <td>{{ bus.route.destination_name }}</td>
+                            </tr>
+                            <tr>
+                                <th><i class="fas fa-road"></i> Distance:</th>
+                                <td>{{ bus.route.total_distance_km|default:"N/A" }} km</td>
+                            </tr>
+                            <tr>
+                                <th><i class="fas fa-stop"></i> Total Stops:</th>
+                                <td>{{ bus.route.stops|length }}</td>
+                            </tr>
+                        </table>
+                        <a href="{% url 'route_detail' bus.route.id %}" class="btn btn-view w-100">
+                            <i class="fas fa-eye"></i> View Route Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+<!-- Schedule Section -->
+<!-- Schedule Section -->
+<div class="info-card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="fas fa-clock"></i> Schedule</h5>
+    </div>
+    <div class="card-body">
+
+        {% if schedules %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Days</th>
+                            <th>Departure</th>
+                            <th>Arrival</th>
+                            <th>Fare</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for schedule in schedules %}
+                        <tr>
+                            <td>
+                                {% for day in schedule.days_of_week %}
+                                    {{ day }},
+                                {% endfor %}
+                            </td>
+                            <td>{{ schedule.departure_time }}</td>
+                            <td>{{ schedule.arrival_time }}</td>
+                            <td>₹{{ schedule.fare }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted">No schedules available for this bus.</p>
+        {% endif %}
+
+    </div>
+</div>
+        <!-- Amenities Section -->
+        {% if bus.amenities %}
+        <div class="info-card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-star"></i> Amenities</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-2">
+                    {% for key, value in bus.amenities.items %}
+                        {% if value %}
+                        <span class="amenity-badge">
+                            <i class="fas fa-check-circle"></i> {{ key|title }}
+                        </span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Documents Section -->
+        {% if bus.documents %}
+        <div class="info-card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-file-alt"></i> Documents</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    {% if bus.documents.rc_book %}
+                    <div class="col-md-3 col-sm-6">
+                        <div class="doc-card">
+                            <div class="doc-icon pdf">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <p class="mb-2 fw-bold">RC Book</p>
+                            <a href="{{ bus.documents.rc_book.url }}" target="_blank" class="btn-view">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if bus.documents.insurance %}
+                    <div class="col-md-3 col-sm-6">
+                        <div class="doc-card">
+                            <div class="doc-icon pdf">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <p class="mb-2 fw-bold">Insurance</p>
+                            <a href="{{ bus.documents.insurance.url }}" target="_blank" class="btn-view">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if bus.documents.permit %}
+                    <div class="col-md-3 col-sm-6">
+                        <div class="doc-card">
+                            <div class="doc-icon pdf">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <p class="mb-2 fw-bold">Permit</p>
+                            <a href="{{ bus.documents.permit.url }}" target="_blank" class="btn-view">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if bus.documents.pollution_certificate %}
+                    <div class="col-md-3 col-sm-6">
+                        <div class="doc-card">
+                            <div class="doc-icon pdf">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <p class="mb-2 fw-bold">Pollution Certificate</p>
+                            <a href="{{ bus.documents.pollution_certificate.url }}" target="_blank" class="btn-view">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

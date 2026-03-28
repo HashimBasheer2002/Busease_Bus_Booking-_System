@@ -1,0 +1,845 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bus Owner Dashboard - BUSEASE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #1a73e8;
+            --dark-blue: #0d47a1;
+            --light-blue: #e8f0fe;
+            --white: #ffffff;
+            --gray-light: #f8f9fa;
+            --gray: #6c757d;
+            --gray-dark: #343a40;
+            --accent-orange: #ff7b4a;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--gray-light);
+            overflow-x: hidden;
+        }
+
+        /* ========== SIDEBAR STYLES ========== */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+            color: white;
+            transition: all 0.3s;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .sidebar-header p {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            margin: 5px 0 0 0;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-menu a:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left-color: var(--accent-orange);
+        }
+
+        .sidebar-menu a.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left-color: var(--accent-orange);
+        }
+
+        .sidebar-menu i {
+            width: 24px;
+            font-size: 1.1rem;
+        }
+
+        .sidebar-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-footer a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-footer a:hover {
+            color: white;
+        }
+
+        /* ========== MAIN CONTENT ========== */
+        .main-content {
+            margin-left: 280px;
+            padding: 20px 30px;
+            min-height: 100vh;
+        }
+
+        /* Top Navbar */
+        .top-navbar {
+            background: white;
+            border-radius: 15px;
+            padding: 15px 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-dark);
+            margin: 0;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            background: var(--light-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-blue);
+            font-size: 1.2rem;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--gray-dark);
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 8px 15px;
+            color: var(--gray);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        /* Welcome Card */
+        .welcome-card {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--dark-blue) 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: rgba(255,255,255,0.1);
+            transform: rotate(45deg);
+            animation: shine 8s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        /* Stat Cards */
+        .stat-card {
+            background: white;
+            border: none;
+            border-radius: 20px;
+            padding: 25px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            height: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .stat-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.blue { background: rgba(26,115,232,0.1); color: var(--primary-blue); }
+        .stat-icon.green { background: rgba(40,167,69,0.1); color: var(--success); }
+        .stat-icon.orange { background: rgba(255,123,74,0.1); color: var(--accent-orange); }
+        .stat-icon.purple { background: rgba(103,58,183,0.1); color: #673ab7; }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-dark);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.85rem;
+            margin: 0;
+        }
+
+        /* Quick Action Cards */
+        .quick-card {
+            background: white;
+            border: none;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: block;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            height: 100%;
+        }
+
+        .quick-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .quick-card-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 1.8rem;
+            transition: all 0.3s;
+        }
+
+        .quick-card:hover .quick-card-icon {
+            transform: scale(1.1);
+        }
+
+        .quick-card-icon.blue { background: rgba(26,115,232,0.1); color: var(--primary-blue); }
+        .quick-card-icon.green { background: rgba(40,167,69,0.1); color: var(--success); }
+        .quick-card-icon.orange { background: rgba(255,123,74,0.1); color: var(--accent-orange); }
+
+        .quick-card h6 {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--gray-dark);
+        }
+
+        .quick-card small {
+            color: var(--gray);
+            font-size: 0.75rem;
+        }
+
+        /* Route Cards */
+        .route-card {
+            background: white;
+            border: none;
+            border-radius: 20px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .route-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .route-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e9ecef;
+            background: var(--light-blue);
+        }
+
+        .route-header h6 {
+            font-weight: 700;
+            margin: 0;
+            color: var(--dark-blue);
+        }
+
+        .badge-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .badge-approved { background: #d4edda; color: #155724; }
+        .badge-pending { background: #fff3cd; color: #856404; }
+
+        .route-point {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .route-marker {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .route-marker.source { background: rgba(40,167,69,0.1); color: var(--success); }
+        .route-marker.dest { background: rgba(220,53,69,0.1); color: var(--danger); }
+        .route-marker.stop { background: rgba(108,117,125,0.1); color: var(--gray); }
+
+        .btn-route {
+            border: 2px solid var(--primary-blue);
+            background: transparent;
+            border-radius: 30px;
+            padding: 8px 15px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            color: var(--primary-blue);
+        }
+
+        .btn-route:hover {
+            background: var(--primary-blue);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Table Styles */
+        .table-container {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background: var(--light-blue);
+            color: var(--dark-blue);
+            font-weight: 600;
+            border: none;
+            padding: 15px;
+        }
+
+        .table tbody tr {
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .table tbody tr:hover {
+            background: var(--gray-light);
+        }
+
+        .table td {
+            padding: 15px;
+            vertical-align: middle;
+            color: var(--gray-dark);
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-approved { background: #d4edda; color: #155724; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-rejected { background: #f8d7da; color: #721c24; }
+
+        .btn-view {
+            background: transparent;
+            border: 1px solid var(--primary-blue);
+            border-radius: 20px;
+            padding: 5px 15px;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            color: var(--primary-blue);
+        }
+
+        .btn-view:hover {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        /* Section Titles */
+        .section-title {
+            font-weight: 700;
+            color: var(--gray-dark);
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .section-title i {
+            color: var(--primary-blue);
+            margin-right: 10px;
+        }
+
+        /* Empty States */
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            background: white;
+            border-radius: 20px;
+        }
+
+        /* Alerts */
+        .alert {
+            border-radius: 15px;
+            border: none;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 80px;
+            }
+            .sidebar-header h3, .sidebar-header p, .sidebar-menu span, .sidebar-footer span {
+                display: none;
+            }
+            .sidebar-menu a {
+                justify-content: center;
+                padding: 15px;
+            }
+            .sidebar-menu i {
+                margin: 0;
+            }
+            .main-content {
+                margin-left: 80px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <h3><i class="fas fa-bus"></i> BUSEASE</h3>
+        <p>Owner Panel</p>
+    </div>
+    <ul class="sidebar-menu">
+        <li>
+            <a href="{% url 'owner_dashboard' %}" class="active">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'route_list' %}">
+                <i class="fas fa-route"></i>
+                <span>My Routes</span>
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'add_route' %}">
+                <i class="fas fa-plus-circle"></i>
+                <span>Add Route</span>
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'add_bus' %}">
+                <i class="fas fa-plus-circle"></i>
+                <span>Add Bus</span>
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'add_schedule' %}">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Schedules</span>
+            </a>
+        </li>
+        <li>
+            <a href="#">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics</span>
+            </a>
+        </li>
+    </ul>
+    <div class="sidebar-footer">
+        <a href="{% url 'logout' %}">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Logout</span>
+        </a>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <!-- Top Navbar -->
+    <div class="top-navbar">
+        <h4 class="page-title"><i class="fas fa-tachometer-alt me-2" style="color: var(--primary-blue);"></i>Dashboard</h4>
+        <div class="user-info">
+            <div class="user-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div>
+                <div class="user-name">{{ request.user.username }}</div>
+                <small class="text-muted">Bus Owner</small>
+            </div>
+            <a href="{% url 'logout' %}" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Status Alerts -->
+    {% if request.user.bus_operator.verification_status == "rejected" %}
+    <div class="alert alert-danger">
+        <i class="fas fa-exclamation-circle me-2"></i>
+        <strong>Account Rejected!</strong> Reason: {{ request.user.bus_operator.rejection_reason }}
+    </div>
+    {% endif %}
+
+    {% if request.user.bus_operator.verification_status == "pending" %}
+    <div class="alert alert-warning">
+        <i class="fas fa-clock me-2"></i>
+        <strong>Account Pending Approval!</strong> Your account is waiting for admin approval.
+    </div>
+    {% endif %}
+
+    {% if request.user.bus_operator.verification_status == "approved" %}
+    <div class="alert alert-success">
+        <i class="fas fa-check-circle me-2"></i>
+        <strong>Account Approved!</strong> You can now manage your routes and buses.
+    </div>
+    {% endif %}
+
+    <!-- Welcome Card -->
+    <div class="welcome-card">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h4 class="mb-2">Welcome back, {{ request.user.username }}!</h4>
+                <p class="mb-0 opacity-75">Manage your routes, buses, and schedules from here.</p>
+            </div>
+            <i class="fas fa-bus fa-4x opacity-25"></i>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card">
+                <div class="stat-icon blue">
+                    <i class="fas fa-route"></i>
+                </div>
+                <div class="stat-number">{{ total_routes|default:"0" }}</div>
+                <div class="stat-label">Total Routes</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card">
+                <div class="stat-icon green">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-number">{{ approved_routes_count|default:"0" }}</div>
+                <div class="stat-label">Approved Routes</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card">
+                <div class="stat-icon orange">
+                    <i class="fas fa-bus"></i>
+                </div>
+                <div class="stat-number">{{ total_buses|default:"0" }}</div>
+                <div class="stat-label">Total Buses</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card">
+                <div class="stat-icon purple">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-number">{{ pending_routes_count|add:pending_buses_count|default:"0" }}</div>
+                <div class="stat-label">Pending Approvals</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <h5 class="section-title"><i class="fas fa-bolt"></i>Quick Actions</h5>
+    <div class="row g-4 mb-5">
+        <div class="col-md-3 col-sm-6">
+            <a href="{% url 'add_route' %}" class="quick-card">
+                <div class="quick-card-icon blue">
+                    <i class="fas fa-plus-circle"></i>
+                </div>
+                <h6>Create Route</h6>
+                <small>Add new bus route</small>
+            </a>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <a href="{% url 'add_bus' %}" class="quick-card">
+                <div class="quick-card-icon green">
+                    <i class="fas fa-plus-circle"></i>
+                </div>
+                <h6>Add Bus</h6>
+                <small>Register new bus</small>
+            </a>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <a href="{% url 'route_list' %}" class="quick-card">
+                <div class="quick-card-icon orange">
+                    <i class="fas fa-list"></i>
+                </div>
+                <h6>View Routes</h6>
+                <small>See all routes</small>
+            </a>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <a href="#" class="quick-card">
+                <div class="quick-card-icon purple">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <h6>Manage Schedule</h6>
+                <small>Update timings</small>
+            </a>
+        </div>
+    </div>
+
+    <!-- Approved Routes -->
+    <h5 class="section-title"><i class="fas fa-check-circle"></i>Approved Routes</h5>
+    <div class="row g-4 mb-5">
+        {% for route in approved_routes|slice:":6" %}
+        <div class="col-md-4">
+            <div class="route-card">
+                <div class="route-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0"><i class="fas fa-route me-2"></i>{{ route.route_name|truncatechars:25 }}</h6>
+                    <span class="badge-status badge-approved">Approved</span>
+                </div>
+                <div class="p-4">
+                    <div class="route-point">
+                        <div class="route-marker source">
+                            <i class="fas fa-play"></i>
+                        </div>
+                        <div>
+                            <small class="text-muted">From</small>
+                            <p class="mb-0 fw-bold">{{ route.source_name }}</p>
+                        </div>
+                    </div>
+                    {% if route.stops %}
+                    <div class="ms-5 mb-2">
+                        {% for stop in route.stops|slice:":2" %}
+                        <div class="route-point mb-2">
+                            <div class="route-marker stop">
+                                <span>{{ forloop.counter }}</span>
+                            </div>
+                            <small class="text-muted">{{ stop.name }}</small>
+                        </div>
+                        {% endfor %}
+                        {% if route.stops|length > 2 %}
+                        <small class="text-muted ms-5">+{{ route.stops|length|add:"-2" }} more stops</small>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    <div class="route-point">
+                        <div class="route-marker dest">
+                            <i class="fas fa-flag-checkered"></i>
+                        </div>
+                        <div>
+                            <small class="text-muted">To</small>
+                            <p class="mb-0 fw-bold">{{ route.destination_name }}</p>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-4">
+                        <a href="{% url 'route_detail' route.id %}" class="btn-route w-100">
+                            <i class="fas fa-eye me-1"></i>View
+                        </a>
+                        <a href="{% url 'add_bus' %}?route={{ route.id }}" class="btn-route w-100">
+                            <i class="fas fa-plus me-1"></i>Add Bus
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="empty-state">
+                <i class="fas fa-route fa-4x text-muted mb-3"></i>
+                <h6>No approved routes yet</h6>
+                <p class="text-muted small">Create a route and wait for admin approval</p>
+                <a href="{% url 'add_route' %}" class="btn-route">Create Route</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- All Buses Table -->
+    <h5 class="section-title"><i class="fas fa-list"></i>All My Buses</h5>
+    <div class="table-container">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Bus Name</th>
+                        <th>Bus Number</th>
+                        <th>Route</th>
+                        <th>Type</th>
+                        <th>Seats</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for bus in all_buses %}
+                    <tr>
+                        <td><strong>{{ bus.bus_name }}</strong></td>
+                        <td><code>{{ bus.bus_number }}</code></td>
+                        <td>{{ bus.route.route_name|truncatechars:25 }}</td>
+                        <td>{{ bus.bus_type }}</td>
+                        <td>{{ bus.total_seats }}</td>
+                        <td>
+                            {% if bus.verification_status == "approved" %}
+                                <span class="status-badge status-approved">Approved</span>
+                            {% elif bus.verification_status == "pending" %}
+                                <span class="status-badge status-pending">Pending</span>
+                            {% else %}
+                                <span class="status-badge status-rejected">Rejected</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if bus.verification_status == "approved" %}
+                                <a href="{% url 'bus_detail' bus.id %}" class="btn-view">
+                                    <i class="fas fa-eye me-1"></i>View
+                                </a>
+                            {% else %}
+                                <button class="btn-view" style="opacity: 0.5; cursor: not-allowed;" disabled>
+                                    <i class="fas fa-eye-slash me-1"></i>Pending
+                                </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <i class="fas fa-bus fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No buses added yet.</p>
+                            <a href="{% url 'add_bus' %}" class="btn-route">Add Your First Bus</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Toggle sidebar on mobile
+    function toggleSidebar() {
+        document.querySelector('.sidebar').classList.toggle('open');
+    }
+</script>
+</body>
+</html>

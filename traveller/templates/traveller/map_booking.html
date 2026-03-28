@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Smart Map Booking - BusEase</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f9ff;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1976d2, #42a5f5);
+            color: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+        
+        .search-panel {
+            background: white;
+            padding: 20px;
+            margin: 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .search-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e7ff;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #1976d2;
+            box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #1976d2, #42a5f5);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .map-container {
+            margin: 15px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        #map {
+            height: 450px;
+            width: 100%;
+        }
+        
+        .results-panel {
+            margin: 15px;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .results-header {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .results-header h3 {
+            margin: 0;
+            color: #1976d2;
+        }
+        
+        .results-count {
+            font-size: 14px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        
+        .bus-list {
+            max-height: 600px;
+            overflow-y: auto;
+            padding: 15px;
+        }
+        
+        .bus-card {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        
+        .bus-card:hover {
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            border-color: #1976d2;
+        }
+        
+        .bus-header-main {
+            background: linear-gradient(135deg, #1976d2, #42a5f5);
+            color: white;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .bus-header-main:hover {
+            background: linear-gradient(135deg, #1565c0, #1976d2);
+        }
+        
+        .bus-header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .bus-info {
+            flex: 1;
+        }
+        
+        .bus-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .bus-number {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+        
+        .bus-stats {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .bus-stat {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .bus-type-badge {
+            background: rgba(255, 255, 255, 0.3);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .toggle-icon {
+            font-size: 20px;
+            transition: transform 0.3s;
+        }
+        
+        .bus-header-main.collapsed .toggle-icon {
+            transform: rotate(-90deg);
+        }
+        
+        .schedules-section {
+            padding: 20px;
+            background: #fafcff;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .schedule-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .schedule-title h5 {
+            margin: 0;
+            color: #1976d2;
+            font-weight: 600;
+        }
+        
+        .schedule-badge {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+        }
+        
+        .schedule-item {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 15px;
+            transition: all 0.3s;
+        }
+        
+        .schedule-item:hover {
+            border-color: #1976d2;
+            box-shadow: 0 4px 12px rgba(25, 118, 210, 0.1);
+        }
+        
+        .schedule-time {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #1976d2;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .schedule-time span {
+            font-size: 0.85rem;
+            font-weight: normal;
+            color: #6c757d;
+        }
+        
+        .schedule-route {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .schedule-days {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .day-badge {
+            background: #e9ecef;
+            color: #495057;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+        }
+        
+        .schedule-fare {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #28a745;
+            margin-bottom: 12px;
+        }
+        
+        .schedule-fare small {
+            font-size: 0.7rem;
+            font-weight: normal;
+            color: #6c757d;
+        }
+        
+        .schedule-seats {
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .btn-book-schedule {
+            width: 100%;
+            padding: 8px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-book-schedule:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        }
+        
+        .btn-book-schedule:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        
+        .empty-schedules {
+            text-align: center;
+            padding: 30px;
+            color: #6c757d;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            color: #cbd5e0;
+        }
+        
+        .loader {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loader i {
+            font-size: 2rem;
+            color: #1976d2;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .stops-list {
+            margin-top: 10px;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-size: 0.75rem;
+        }
+        
+        .stop-item {
+            display: inline-block;
+            margin-right: 8px;
+            margin-bottom: 4px;
+        }
+        
+        @media (max-width: 768px) {
+            .search-group {
+                flex-direction: column;
+            }
+            
+            .schedule-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .bus-header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+        
+        .toast-message {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .toast-success {
+            background: #28a745;
+        }
+        
+        .toast-error {
+            background: #dc3545;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><i class="fas fa-map-marked-alt"></i> Smart Map Booking</h1>
+        <p>Find buses, view complete routes with stops, and book your seat</p>
+    </div>
+    
+    <div class="search-panel">
+        <div class="search-group">
+            <input type="text" id="source" class="search-input" placeholder="📍 From: Enter source location...">
+            <input type="text" id="destination" class="search-input" placeholder="🏁 To: Enter destination...">
+            <button class="btn btn-primary" onclick="searchBuses()">
+                <i class="fas fa-search"></i> Find Buses
+            </button>
+            <button class="btn btn-secondary" onclick="clearAll()">
+                <i class="fas fa-trash-alt"></i> Clear
+            </button>
+        </div>
+        <div class="search-group">
+            <select id="radius" class="search-input">
+                <option value="5">Within 5 km</option>
+                <option value="10" selected>Within 10 km</option>
+                <option value="20">Within 20 km</option>
+                <option value="50">Within 50 km</option>
+            </select>
+        </div>
+    </div>
+    
+    <div class="map-container">
+        <div id="map"></div>
+    </div>
+    
+    <div class="results-panel">
+        <div class="results-header">
+            <h3><i class="fas fa-bus"></i> Available Buses</h3>
+            <div class="results-count" id="resultsCount"></div>
+        </div>
+        <div class="bus-list" id="results">
+            <div class="empty-state">
+                <i class="fas fa-map-marked-alt"></i>
+                <p>Enter source and destination to find buses</p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+    
+    <script>
+        // Initialize Map
+        let map = L.map('map').setView([10.8505, 76.2711], 10);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(map);
+        
+        let userMarker = null;
+        let sourceMarker = null;
+        let destMarker = null;
+        let routeLayer = null;
+        let stopMarkers = [];
+        let currentBusesData = [];
+        
+        const userIcon = L.divIcon({
+            html: '<div style="background: #1976d2; width: 30px; height: 30px; border-radius: 50%; border: 2px solid white; display: flex; align-items: center; justify-content: center;"><i class="fas fa-user" style="color: white; font-size: 14px;"></i></div>',
+            iconSize: [30, 30],
+            className: 'custom-icon'
+        });
+        
+        const sourceIcon = L.divIcon({
+            html: '<div style="background: #28a745; width: 20px; height: 20px; border-radius: 50%; border: 2px solid white;"></div>',
+            iconSize: [20, 20],
+            className: 'custom-icon'
+        });
+        
+        const destIcon = L.divIcon({
+            html: '<div style="background: #dc3545; width: 20px; height: 20px; border-radius: 50%; border: 2px solid white;"></div>',
+            iconSize: [20, 20],
+            className: 'custom-icon'
+        });
+        
+        const stopIcon = L.divIcon({
+            html: '<div style="background: #ffc107; width: 12px; height: 12px; border-radius: 50%; border: 1px solid white;"></div>',
+            iconSize: [12, 12],
+            className: 'custom-icon'
+        });
+        
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    if (userMarker) map.removeLayer(userMarker);
+                    userMarker = L.marker([lat, lng], { icon: userIcon }).addTo(map).bindPopup('<b>Your Location</b><br>You are here');
+                    map.setView([lat, lng], 12);
+                },
+                (error) => console.log("Geolocation error:", error)
+            );
+        }
+        
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            toast.className = `toast-message toast-${type}`;
+            toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        function clearAll() {
+            if (sourceMarker) map.removeLayer(sourceMarker);
+            if (destMarker) map.removeLayer(destMarker);
+            if (routeLayer) map.removeLayer(routeLayer);
+            stopMarkers.forEach(marker => map.removeLayer(marker));
+            stopMarkers = [];
+            sourceMarker = null;
+            destMarker = null;
+            routeLayer = null;
+            document.getElementById('source').value = '';
+            document.getElementById('destination').value = '';
+            document.getElementById('results').innerHTML = '<div class="empty-state"><i class="fas fa-map-marked-alt"></i><p>Enter source and destination to find buses</p></div>';
+            document.getElementById('resultsCount').innerHTML = '';
+            currentBusesData = [];
+        }
+        
+        function isValidCoordinate(lat, lng) {
+            return lat !== null && lng !== null && !isNaN(lat) && !isNaN(lng) && isFinite(lat) && isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+        }
+        
+        function drawRoute(routePath, sourceName, destName, stops, sourceLat, sourceLng, destLat, destLng) {
+            try {
+                let latlngs = [];
+                if (routePath && Array.isArray(routePath) && routePath.length > 0) {
+                    latlngs = routePath.filter(point => point && point.length >= 2 && isValidCoordinate(point[0], point[1])).map(point => [point[0], point[1]]);
+                }
+                if (latlngs.length === 0 && isValidCoordinate(sourceLat, sourceLng) && isValidCoordinate(destLat, destLng)) {
+                    latlngs = [[sourceLat, sourceLng], [destLat, destLng]];
+                }
+                if (latlngs.length === 0) return false;
+                
+                if (routeLayer) map.removeLayer(routeLayer);
+                stopMarkers.forEach(marker => map.removeLayer(marker));
+                stopMarkers = [];
+                
+                routeLayer = L.polyline(latlngs, { color: '#1976d2', weight: 4, opacity: 0.8 }).addTo(map);
+                
+                if (latlngs.length > 0 && sourceName) {
+                    if (sourceMarker) map.removeLayer(sourceMarker);
+                    sourceMarker = L.marker(latlngs[0], { icon: sourceIcon }).addTo(map).bindPopup(`<b>📍 Source</b><br>${sourceName}`);
+                }
+                if (latlngs.length > 0 && destName) {
+                    if (destMarker) map.removeLayer(destMarker);
+                    destMarker = L.marker(latlngs[latlngs.length - 1], { icon: destIcon }).addTo(map).bindPopup(`<b>🏁 Destination</b><br>${destName}`);
+                }
+                if (stops && Array.isArray(stops) && stops.length > 0) {
+                    stops.forEach((stop, index) => {
+                        if (stop && isValidCoordinate(stop.latitude, stop.longitude)) {
+                            const marker = L.marker([stop.latitude, stop.longitude], { icon: stopIcon }).addTo(map).bindPopup(`<b>🛑 Stop ${index + 1}</b><br>${stop.name || 'Bus Stop'}`);
+                            stopMarkers.push(marker);
+                        }
+                    });
+                }
+                if (routeLayer.getBounds().isValid()) map.fitBounds(routeLayer.getBounds(), { padding: [50, 50] });
+                return true;
+            } catch (error) {
+                console.error('Error drawing route:', error);
+                return false;
+            }
+        }
+        
+        function groupBusesByBusId(buses) {
+            const grouped = {};
+            buses.forEach(bus => {
+                const busId = bus.id;
+                if (!grouped[busId]) {
+                    grouped[busId] = {
+                        id: bus.id, name: bus.name, number: bus.number, type: bus.type,
+                        source: bus.source, destination: bus.destination,
+                        route_path: bus.route_path,
+                        source_lat: bus.source_lat, source_lng: bus.source_lng,
+                        dest_lat: bus.dest_lat, dest_lng: bus.dest_lng,
+                        stops: bus.stops || [], schedules: [], match_reasons: bus.match_reasons || []
+                    };
+                }
+                grouped[busId].schedules.push({
+                    schedule_id: bus.schedule_id,
+                    departure: bus.departure,
+                    arrival: bus.arrival,
+                    fare: bus.fare,
+                    available_seats: bus.available_seats,
+                    total_seats: bus.total_seats
+                });
+            });
+            return Object.values(grouped);
+        }
+        
+        function toggleBusSchedules(busId) {
+            const scheduleSection = document.getElementById(`schedules-${busId}`);
+            const header = document.getElementById(`bus-header-${busId}`);
+            if (scheduleSection.style.display === 'none') {
+                scheduleSection.style.display = 'block';
+                header.classList.remove('collapsed');
+            } else {
+                scheduleSection.style.display = 'none';
+                header.classList.add('collapsed');
+            }
+        }
+        
+        async function searchBuses() {
+            const source = document.getElementById('source').value.trim();
+            const destination = document.getElementById('destination').value.trim();
+            
+            if (!source || !destination) {
+                alert('Please enter both source and destination');
+                return;
+            }
+            
+            document.getElementById('results').innerHTML = '<div class="loader"><i class="fas fa-spinner fa-spin"></i> Searching for buses...</div>';
+            
+            try {
+                const url = `/traveller/find-buses-api/?source=${encodeURIComponent(source)}&destination=${encodeURIComponent(destination)}`;
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (!data.success) throw new Error(data.error || 'Search failed');
+                
+                console.log('API Response - Buses found:', data.buses.length);
+                console.log('Schedule IDs:', data.buses.map(b => ({ id: b.schedule_id, name: b.name, type: typeof b.schedule_id })));
+                
+                currentBusesData = groupBusesByBusId(data.buses || []);
+                displayResults(currentBusesData, source, destination);
+                
+            } catch (error) {
+                console.error('Search error:', error);
+                document.getElementById('results').innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Error searching buses: ${error.message}</p><button class="btn btn-primary mt-2" onclick="searchBuses()">Try Again</button></div>`;
+            }
+        }
+        
+        function displayResults(buses, source, destination) {
+            const resultsDiv = document.getElementById('results');
+            const resultsCount = document.getElementById('resultsCount');
+            
+            if (!buses || buses.length === 0) {
+                resultsDiv.innerHTML = `<div class="empty-state"><i class="fas fa-bus"></i><p>No buses found from ${source} to ${destination}</p><p class="text-muted small">Try different locations or check travel date</p></div>`;
+                resultsCount.innerHTML = '';
+                return;
+            }
+            
+            resultsCount.innerHTML = `<i class="fas fa-bus"></i> ${buses.length} bus${buses.length > 1 ? 'es' : ''} found for tomorrow`;
+            
+            let html = '';
+            buses.forEach((bus, index) => {
+                const totalSchedules = bus.schedules.length;
+                const earliestDeparture = bus.schedules[0]?.departure || 'N/A';
+                const lowestFare = Math.min(...bus.schedules.map(s => s.fare));
+                
+                html += `
+                    <div class="bus-card" data-bus-id="${bus.id}" data-bus-index="${index}">
+                        <div class="bus-header-main" id="bus-header-${bus.id}" onclick="toggleBusSchedules(${bus.id})">
+                            <div class="bus-header-content">
+                                <div class="bus-info">
+                                    <div class="bus-name">${escapeHtml(bus.name)}</div>
+                                    <div class="bus-number">${escapeHtml(bus.number)}</div>
+                                    <div class="bus-stats">
+                                        <span class="bus-stat"><i class="fas fa-clock"></i> ${totalSchedules} schedules</span>
+                                        <span class="bus-stat"><i class="fas fa-rupee-sign"></i> From ₹${lowestFare}</span>
+                                        <span class="bus-stat"><i class="fas fa-calendar"></i> Departs: ${earliestDeparture}</span>
+                                    </div>
+                                </div>
+                                <div class="bus-type-badge">${escapeHtml(bus.type)}</div>
+                                <div class="toggle-icon"><i class="fas fa-chevron-down"></i></div>
+                            </div>
+                        </div>
+                        <div class="schedules-section" id="schedules-${bus.id}" style="display: none;">
+                            <div class="schedule-title">
+                                <h5><i class="fas fa-clock"></i> Available Departures</h5>
+                                <span class="schedule-badge">${totalSchedules} schedule${totalSchedules > 1 ? 's' : ''}</span>
+                            </div>
+                            <div class="schedule-grid">
+                                ${bus.schedules.map(schedule => `
+                                    <div class="schedule-item">
+                                        <div class="schedule-time">
+                                            ${schedule.departure}
+                                            <span>→ ${schedule.arrival}</span>
+                                        </div>
+                                        <div class="schedule-route">
+                                            <i class="fas fa-route"></i> ${escapeHtml(bus.source)} → ${escapeHtml(bus.destination)}
+                                        </div>
+                                        <div class="schedule-fare">
+                                            ₹${schedule.fare}
+                                            <small>per seat</small>
+                                        </div>
+                                        <div class="schedule-seats">
+                                            <span><i class="fas fa-chair"></i> Available: ${schedule.available_seats}</span>
+                                            <span><i class="fas fa-chair"></i> Total: ${schedule.total_seats}</span>
+                                        </div>
+                                        <button class="btn-book-schedule" onclick="bookBus(${schedule.schedule_id})" ${schedule.available_seats === 0 ? 'disabled' : ''}>
+                                            <i class="fas fa-ticket-alt"></i> 
+                                            ${schedule.available_seats === 0 ? 'Fully Booked' : 'Select Seats & Book'}
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            ${bus.stops && bus.stops.length > 0 ? `<div class="stops-list mt-3"><small><i class="fas fa-map-pin"></i> Stops along route (${bus.stops.length}):</small><div class="mt-1">${bus.stops.slice(0, 5).map(stop => `<span class="stop-item"><i class="fas fa-circle" style="font-size: 6px;"></i> ${escapeHtml(stop.name)}</span>`).join('')}${bus.stops.length > 5 ? `<span class="stop-item">+${bus.stops.length - 5} more stops</span>` : ''}</div></div>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            resultsDiv.innerHTML = html;
+            
+            if (buses.length > 0) {
+                const firstBusId = buses[0].id;
+                const scheduleSection = document.getElementById(`schedules-${firstBusId}`);
+                if (scheduleSection) scheduleSection.style.display = 'block';
+                showRouteForBus(buses[0]);
+            }
+        }
+        
+        function showRouteForBus(bus) {
+            drawRoute(bus.route_path, bus.source, bus.destination, bus.stops || [], bus.source_lat, bus.source_lng, bus.dest_lat, bus.dest_lng);
+        }
+        
+        // ✅ FIXED: Simplified bookBus function
+        function bookBus(scheduleId) {
+            console.log('=== BOOK BUS CALLED ===');
+            console.log('Schedule ID:', scheduleId, 'Type:', typeof scheduleId);
+            
+            if (!scheduleId) {
+                showToast('Invalid schedule. Please try again.', 'error');
+                return;
+            }
+            
+            // Parse to integer if it's a string
+            let parsedId = scheduleId;
+            if (typeof scheduleId === 'string') {
+                parsedId = parseInt(scheduleId, 10);
+            }
+            
+            if (isNaN(parsedId) || parsedId <= 0) {
+                console.error('Invalid schedule ID:', scheduleId);
+                showToast('Invalid schedule selection. Please try again.', 'error');
+                return;
+            }
+            
+            const url = `/traveller/select-seats/${parsedId}/`;
+            console.log('Redirecting to:', url);
+            window.location.href = url;
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        document.getElementById('source').addEventListener('keypress', (e) => { if (e.key === 'Enter') searchBuses(); });
+        document.getElementById('destination').addEventListener('keypress', (e) => { if (e.key === 'Enter') searchBuses(); });
+        
+        console.log('Map booking page loaded successfully');
+    </script>
+</body>
+</html>

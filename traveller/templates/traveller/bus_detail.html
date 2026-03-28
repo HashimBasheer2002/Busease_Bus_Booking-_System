@@ -1,0 +1,383 @@
+{% extends 'traveller/base.html' %}
+
+{% block title %}{{ bus.bus_name }} - Bus Details{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Breadcrumb Navigation -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'traveller:dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'traveller:search' %}">Search</a></li>
+            <li class="breadcrumb-item active">{{ bus.bus_name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Main Bus Details Column -->
+        <div class="col-lg-8">
+            <!-- Bus Header Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="fas fa-bus"></i> {{ bus.bus_name }}
+                        </h4>
+                        <span class="badge bg-light text-dark">{{ bus.bus_type }}</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Bus Number and Registration -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <div class="icon-box bg-primary bg-opacity-10 p-3 rounded-circle me-3">
+                                    <i class="fas fa-hashtag fa-2x text-primary"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted d-block">Bus Number</small>
+                                    <h5 class="mb-0">{{ bus.bus_number }}</h5>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <div class="icon-box bg-success bg-opacity-10 p-3 rounded-circle me-3">
+                                    <i class="fas fa-chair fa-2x text-success"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted d-block">Total Seats</small>
+                                    <h5 class="mb-0">{{ bus.total_seats }} Seats</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Route Information -->
+                    <h5 class="text-primary mb-3">
+                        <i class="fas fa-route"></i> Route Information
+                    </h5>
+                    
+                    <div class="route-timeline mb-4">
+                        <!-- Source -->
+                        <div class="d-flex mb-3">
+                            <div class="timeline-marker bg-success">
+                                <i class="fas fa-play text-white"></i>
+                            </div>
+                            <div class="ms-3 flex-grow-1">
+                                <div class="d-flex justify-content-between">
+                                    <h6 class="mb-1">Source</h6>
+                                    <small class="text-muted">Departure Point</small>
+                                </div>
+                                <p class="mb-0 fw-bold">{{ bus.route.source_name }}</p>
+                                <small class="text-muted">
+                                    <i class="fas fa-map-pin"></i> 
+                                    Lat: {{ bus.route.source_lat|floatformat:4 }}, Lng: {{ bus.route.source_lng|floatformat:4 }}
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- Stops (if any) -->
+                        {% if bus.route.stops %}
+                            {% for stop in bus.route.stops %}
+                            <div class="d-flex mb-3">
+                                <div class="timeline-marker bg-warning">
+                                    <span class="text-white fw-bold">{{ forloop.counter }}</span>
+                                </div>
+                                <div class="ms-3 flex-grow-1">
+                                    <div class="d-flex justify-content-between">
+                                        <h6 class="mb-1">Stop {{ forloop.counter }}</h6>
+                                        <small class="text-muted">Intermediate Stop</small>
+                                    </div>
+                                    <p class="mb-0 fw-bold">{{ stop.name }}</p>
+                                    <small class="text-muted">
+                                        <i class="fas fa-map-pin"></i> 
+                                        Lat: {{ stop.lat|floatformat:4 }}, Lng: {{ stop.lng|floatformat:4 }}
+                                    </small>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <!-- Destination -->
+                        <div class="d-flex">
+                            <div class="timeline-marker bg-danger">
+                                <i class="fas fa-flag-checkered text-white"></i>
+                            </div>
+                            <div class="ms-3 flex-grow-1">
+                                <div class="d-flex justify-content-between">
+                                    <h6 class="mb-1">Destination</h6>
+                                    <small class="text-muted">Arrival Point</small>
+                                </div>
+                                <p class="mb-0 fw-bold">{{ bus.route.destination_name }}</p>
+                                <small class="text-muted">
+                                    <i class="fas fa-map-pin"></i> 
+                                    Lat: {{ bus.route.destination_lat|floatformat:4 }}, Lng: {{ bus.route.destination_lng|floatformat:4 }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Route Stats -->
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <div class="stat-box text-center p-3 bg-light rounded">
+                                <i class="fas fa-road text-primary mb-2"></i>
+                                <h6 class="mb-1">Distance</h6>
+                                <p class="mb-0 fw-bold">{{ bus.route.total_distance_km|default:"N/A" }} km</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-box text-center p-3 bg-light rounded">
+                                <i class="fas fa-stop text-warning mb-2"></i>
+                                <h6 class="mb-1">Total Stops</h6>
+                                <p class="mb-0 fw-bold">{{ bus.route.stops|length }}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-box text-center p-3 bg-light rounded">
+                                <i class="fas fa-clock text-info mb-2"></i>
+                                <h6 class="mb-1">Est. Duration</h6>
+                                <p class="mb-0 fw-bold">{{ bus.route.estimated_duration_minutes|default:"N/A" }} min</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Amenities -->
+                    {% if bus.amenities %}
+                    <h5 class="text-primary mb-3">
+                        <i class="fas fa-star"></i> Amenities
+                    </h5>
+                    <div class="row mb-3">
+                        {% for key, value in bus.amenities.items %}
+                            {% if value %}
+                            <div class="col-md-4 mb-2">
+                                <span class="amenity-badge">
+                                    <i class="fas fa-check-circle text-success"></i> 
+                                    {{ key|title }}
+                                </span>
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Column -->
+        <div class="col-lg-4">
+            <!-- Booking Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-ticket-alt"></i> Book This Bus</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <span class="display-6 fw-bold text-success">₹{{ bus.schedules.first.fare|default:"0" }}</span>
+                        <p class="text-muted">per seat</p>
+                    </div>
+                    
+                    <!-- Schedule Selection (if available) -->
+                    {% if bus.schedules.exists %}
+                    <div class="mb-3">
+                        <label class="form-label">Select Schedule</label>
+                        <select class="form-select">
+                            {% for schedule in bus.schedules.all %}
+                            <option value="{{ schedule.id }}">
+                                {{ schedule.departure_time|time:"g:i A" }} - {{ schedule.arrival_time|time:"g:i A" }}
+                                (₹{{ schedule.fare }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <button class="btn btn-success w-100 mb-2" onclick="alert('Booking feature coming soon!')">
+                        <i class="fas fa-ticket-alt"></i> Proceed to Book
+                    </button>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        No schedules available for this bus.
+                    </div>
+                    <button class="btn btn-secondary w-100" disabled>
+                        <i class="fas fa-ticket-alt"></i> Not Available
+                    </button>
+                    {% endif %}
+                    
+                    <p class="text-muted small text-center mt-3">
+                        <i class="fas fa-shield-alt"></i> Secure payment • Instant confirmation
+                    </p>
+                </div>
+            </div>
+
+            <!-- Operator Information -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-user"></i> Operator Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="operator-avatar bg-info bg-opacity-10 p-3 rounded-circle me-3">
+                            <i class="fas fa-building fa-2x text-info"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1">{{ bus.owner.username }}</h6>
+                            <small class="text-muted">
+                                <i class="fas fa-envelope"></i> {{ bus.owner.email }}
+                            </small>
+                        </div>
+                    </div>
+                    
+                    {% if bus.owner.bus_operator %}
+                    <hr>
+                    <h6 class="mb-2">Company Details</h6>
+                    <p class="mb-1">
+                        <i class="fas fa-building"></i> 
+                        <strong>{{ bus.owner.bus_operator.company_name }}</strong>
+                    </p>
+                    <p class="mb-1">
+                        <i class="fas fa-phone"></i> {{ bus.owner.bus_operator.phone_number }}
+                    </p>
+                    <p class="mb-0">
+                        <i class="fas fa-map-marker-alt"></i> 
+                        <small>{{ bus.owner.bus_operator.office_address|truncatechars:50 }}</small>
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-grid gap-2">
+                <a href="{% url 'traveller:search' %}?source={{ bus.route.source_name }}" 
+                   class="btn btn-outline-primary">
+                    <i class="fas fa-search"></i> More Buses from {{ bus.route.source_name }}
+                </a>
+                <a href="{% url 'traveller:search' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Search
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Map Section (Optional - if you want to show route map) -->
+    {% if bus.route.route_path %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-map-marked-alt"></i> Route Map</h5>
+                </div>
+                <div class="card-body">
+                    <div id="route-map" style="height: 400px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .timeline-marker {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .timeline-marker.bg-success { background-color: #28a745; }
+    .timeline-marker.bg-warning { background-color: #ffc107; }
+    .timeline-marker.bg-danger { background-color: #dc3545; }
+    
+    .stat-box {
+        transition: transform 0.2s;
+    }
+    .stat-box:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .amenity-badge {
+        display: inline-block;
+        padding: 5px 12px;
+        background: #f8f9fa;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        border: 1px solid #e9ecef;
+    }
+    
+    .operator-avatar {
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .icon-box {
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
+
+{% if bus.route.route_path %}
+<!-- Leaflet CSS and JS for map -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize map
+        var map = L.map('route-map').setView([{{ bus.route.source_lat }}, {{ bus.route.source_lng }}], 10);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Add source marker
+        L.marker([{{ bus.route.source_lat }}, {{ bus.route.source_lng }}], {
+            icon: L.divIcon({
+                html: '<div style="background: #28a745; color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px;">🚩</div>',
+                iconSize: [30, 30],
+                className: 'source-marker'
+            })
+        }).addTo(map).bindPopup("<b>Source:</b> {{ bus.route.source_name }}");
+
+        // Add destination marker
+        L.marker([{{ bus.route.destination_lat }}, {{ bus.route.destination_lng }}], {
+            icon: L.divIcon({
+                html: '<div style="background: #dc3545; color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px;">🏁</div>',
+                iconSize: [30, 30],
+                className: 'dest-marker'
+            })
+        }).addTo(map).bindPopup("<b>Destination:</b> {{ bus.route.destination_name }}");
+
+        // Add stop markers
+        {% for stop in bus.route.stops %}
+        L.marker([{{ stop.lat }}, {{ stop.lng }}], {
+            icon: L.divIcon({
+                html: '<div style="background: #ffc107; color: white; width: 25px; height: 25px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold;">{{ forloop.counter }}</div>',
+                iconSize: [25, 25],
+                className: 'stop-marker'
+            })
+        }).addTo(map).bindPopup("<b>Stop {{ forloop.counter }}:</b> {{ stop.name }}");
+        {% endfor %}
+
+        // Draw route path
+        var routePoints = {{ bus.route.route_path|safe }};
+        var polyline = L.polyline(routePoints, {
+            color: '#007bff',
+            weight: 4,
+            opacity: 0.8
+        }).addTo(map);
+        
+        // Fit map to show entire route
+        map.fitBounds(polyline.getBounds(), {padding: [50, 50]});
+    });
+</script>
+{% endif %}
+{% endblock %}

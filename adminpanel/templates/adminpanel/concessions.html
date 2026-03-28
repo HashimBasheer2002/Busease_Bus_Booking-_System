@@ -1,0 +1,132 @@
+{% extends 'adminpanel/base_admin.html' %}
+{% load static %}
+
+{% block title %}Concession Applications{% endblock %}
+{% block page_title %}Concession Management{% endblock %}
+{% block active_page %}concessions{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stats-card {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        text-align: center;
+        transition: transform 0.2s;
+    }
+    .stats-card:hover {
+        transform: translateY(-5px);
+    }
+    .stats-card.pending { border-top: 4px solid #ffc107; }
+    .stats-card.approved { border-top: 4px solid #28a745; }
+    .stats-card.rejected { border-top: 4px solid #dc3545; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="stats-card pending">
+            <h3 class="text-warning">{{ total_pending }}</h3>
+            <p class="text-muted mb-0">Pending Applications</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stats-card approved">
+            <h3 class="text-success">{{ total_approved }}</h3>
+            <p class="text-muted mb-0">Approved Cards</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stats-card rejected">
+            <h3 class="text-danger">{{ total_rejected }}</h3>
+            <p class="text-muted mb-0">Rejected</p>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Tabs -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <ul class="nav nav-tabs">
+                    <li class="nav-item">
+                        <a class="nav-link {% if status_filter == 'all' %}active{% endif %}" 
+                           href="?status=all">All</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if status_filter == 'pending' %}active{% endif %}" 
+                           href="?status=pending">Pending</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if status_filter == 'approved' %}active{% endif %}" 
+                           href="?status=approved">Approved</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if status_filter == 'rejected' %}active{% endif %}" 
+                           href="?status=rejected">Rejected</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Concessions Table -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Applicant</th>
+                        <th>Card Type</th>
+                        <th>Contact</th>
+                        <th>Applied On</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for concession in concessions %}
+                    <tr>
+                        <td>#{{ concession.id }}</td>
+                        <td>
+                            <strong>{{ concession.full_name }}</strong>
+                        </td>
+                        <td>{{ concession.get_card_type_display }}</td>
+                        <td>
+                            {{ concession.phone_number }}<br>
+                            <small>{{ concession.email }}</small>
+                        </td>
+                        <td>{{ concession.applied_date|date:"d M Y" }}</td>
+                        <td>
+                            <span class="badge bg-{% if concession.status == 'pending' %}warning{% elif concession.status == 'approved' %}success{% else %}danger{% endif %}">
+                                {{ concession.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'adminpanel:admin_concession_detail' concession.id %}" 
+                               class="btn btn-sm btn-primary">
+                                <i class="fas fa-eye"></i> Review
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4">
+                            <i class="fas fa-id-card fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No concession applications found</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

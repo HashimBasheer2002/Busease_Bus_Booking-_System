@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Bus Schedule - BusEase</title>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #e3f2fd 0%, #f5f9ff 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative;
+        }
+        
+        /* Animated background effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: radial-gradient(circle at 10% 20%, rgba(25, 118, 210, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+            pointer-events: none;
+        }
+        
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Card Styling */
+        .schedule-card {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px rgba(0, 82, 212, 0.08);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .schedule-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 24px 48px rgba(25, 118, 210, 0.12);
+        }
+        
+        /* Header */
+        .card-header {
+            background: linear-gradient(135deg, #1565c0 0%, #1976d2 50%, #42a5f5 100%);
+            padding: 32px 40px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        
+        .card-header::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -10%;
+            width: 150px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        
+        .header-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+        
+        .card-header h2 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .card-header p {
+            font-size: 14px;
+            opacity: 0.9;
+            margin: 0;
+        }
+        
+        /* Form Body */
+        .card-body {
+            padding: 40px;
+        }
+        
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 28px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #1a2c3e;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .form-group label i {
+            color: #1976d2;
+            margin-right: 8px;
+            width: 20px;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+            background: #fafcff;
+        }
+        
+        .form-group input:hover,
+        .form-group select:hover {
+            border-color: #90caf9;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #1976d2;
+            box-shadow: 0 0 0 4px rgba(25, 118, 210, 0.1);
+            background: white;
+        }
+        
+        /* Days of Week - Custom Checkbox Grid */
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 8px;
+        }
+        
+        .day-checkbox {
+            position: relative;
+        }
+        
+        .day-checkbox input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+        
+        .day-checkbox label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            margin-bottom: 0;
+            font-size: 14px;
+        }
+        
+        .day-checkbox input:checked + label {
+            background: linear-gradient(135deg, #1976d2, #42a5f5);
+            border-color: #1976d2;
+            color: white;
+        }
+        
+        .day-checkbox label:hover {
+            border-color: #1976d2;
+            transform: translateY(-2px);
+        }
+        
+        /* Time Inputs - Special styling */
+        .time-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        /* Fare Input with currency symbol */
+        .fare-input {
+            position: relative;
+        }
+        
+        .fare-input .currency-symbol {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #1976d2;
+            font-weight: 600;
+            z-index: 1;
+        }
+        
+        .fare-input input {
+            padding-left: 35px;
+        }
+        
+        /* Help Text */
+        .help-text {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .help-text i {
+            font-size: 12px;
+            color: #1976d2;
+        }
+        
+        /* Button Styling */
+        .button-group {
+            display: flex;
+            gap: 16px;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 2px solid #eef2fa;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #1565c0 0%, #1976d2 50%, #2196f3 100%);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 48px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(25, 118, 210, 0.4);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: #1565c0;
+            border: 2px solid #e2e8f0;
+            padding: 14px 28px;
+            border-radius: 48px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            border-color: #1976d2;
+            background: #f0f7ff;
+            transform: translateY(-2px);
+        }
+        
+        /* Error Messages */
+        .error-message {
+            color: #e53e3e;
+            font-size: 12px;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .error-message i {
+            font-size: 12px;
+        }
+        
+        /* Success Alert */
+        .alert-success {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border-left: 4px solid #28a745;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .alert-success i {
+            font-size: 20px;
+            color: #28a745;
+        }
+        
+        .alert-success p {
+            margin: 0;
+            color: #155724;
+            flex: 1;
+        }
+        
+        /* Info Box */
+        .info-box {
+            background: #e3f2fd;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .info-box i {
+            font-size: 20px;
+            color: #1976d2;
+        }
+        
+        .info-box p {
+            margin: 0;
+            font-size: 13px;
+            color: #1565c0;
+            flex: 1;
+        }
+        
+        /* Responsive */
+        @media (max-width: 640px) {
+            .card-body {
+                padding: 28px;
+            }
+            
+            .card-header {
+                padding: 28px;
+            }
+            
+            .days-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .time-inputs {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .btn-primary, .btn-secondary {
+                justify-content: center;
+            }
+        }
+        
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #1976d2;
+            border-radius: 5px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0d47a1;
+        }
+        
+        /* Animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .schedule-card {
+            animation: fadeInUp 0.6s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="schedule-card">
+            <div class="card-header">
+                <div class="header-icon">
+                    <i class="fas fa-calendar-plus"></i>
+                </div>
+                <h2>Add Bus Schedule</h2>
+                <p>Set up departure times, days of operation, and fares for your bus</p>
+            </div>
+            
+            <div class="card-body">
+                <!-- Success Message (if any) -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert-success">
+                            <i class="fas fa-check-circle"></i>
+                            <p>{{ message }}</p>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <!-- Info Box -->
+                <div class="info-box">
+                    <i class="fas fa-info-circle"></i>
+                    <p>Create a new schedule for your bus. You can add multiple schedules for different departure times.</p>
+                </div>
+                
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <!-- Bus Selection -->
+                    <div class="form-group">
+                        <label for="{{ form.bus.id_for_label }}">
+                            <i class="fas fa-bus"></i> Select Bus
+                        </label>
+                        {{ form.bus }}
+                        {% if form.bus.errors %}
+                            <div class="error-message">
+                                <i class="fas fa-exclamation-circle"></i>
+                                {{ form.bus.errors }}
+                            </div>
+                        {% endif %}
+                        <div class="help-text">
+                            <i class="fas fa-lightbulb"></i>
+                            Choose the bus you want to add a schedule for
+                        </div>
+                    </div>
+                    
+                    <!-- Departure and Arrival Times -->
+                    <div class="time-inputs">
+                        <div class="form-group">
+                            <label for="{{ form.departure_time.id_for_label }}">
+                                <i class="fas fa-clock"></i> Departure Time
+                            </label>
+                            <input type="time" name="departure_time" id="{{ form.departure_time.id_for_label }}" 
+                                   value="{{ form.departure_time.value|default:'' }}" required>
+                            {% if form.departure_time.errors %}
+                                <div class="error-message">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ form.departure_time.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="{{ form.arrival_time.id_for_label }}">
+                                <i class="fas fa-clock"></i> Arrival Time
+                            </label>
+                            <input type="time" name="arrival_time" id="{{ form.arrival_time.id_for_label }}" 
+                                   value="{{ form.arrival_time.value|default:'' }}" required>
+                            {% if form.arrival_time.errors %}
+                                <div class="error-message">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ form.arrival_time.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Days of Week -->
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-calendar-week"></i> Operating Days
+                        </label>
+                        <div class="days-grid">
+                            {% for day_value, day_label in form.days_of_week.field.choices %}
+                                <div class="day-checkbox">
+                                    <input type="checkbox" name="days_of_week" value="{{ day_value }}" 
+                                           id="day_{{ day_value }}"
+                                           {% if day_value in form.days_of_week.value %}checked{% endif %}>
+                                    <label for="day_{{ day_value }}">
+                                        {{ day_label }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {% if form.days_of_week.errors %}
+                            <div class="error-message">
+                                <i class="fas fa-exclamation-circle"></i>
+                                {{ form.days_of_week.errors }}
+                            </div>
+                        {% endif %}
+                        <div class="help-text">
+                            <i class="fas fa-lightbulb"></i>
+                            Select the days this bus operates on this schedule
+                        </div>
+                    </div>
+                    
+                    <!-- Fare -->
+                    <div class="form-group">
+                        <label for="{{ form.fare.id_for_label }}">
+                            <i class="fas fa-rupee-sign"></i> Fare (₹)
+                        </label>
+                        <div class="fare-input">
+                            <span class="currency-symbol">₹</span>
+                            <input type="number" name="fare" id="{{ form.fare.id_for_label }}" 
+                                   value="{{ form.fare.value|default:'' }}" 
+                                   step="0.01" min="0" placeholder="Enter fare amount" required>
+                        </div>
+                        {% if form.fare.errors %}
+                            <div class="error-message">
+                                <i class="fas fa-exclamation-circle"></i>
+                                {{ form.fare.errors }}
+                            </div>
+                        {% endif %}
+                        <div class="help-text">
+                            <i class="fas fa-lightbulb"></i>
+                            Set the ticket price per passenger for this schedule
+                        </div>
+                    </div>
+                    
+                    <!-- Form Actions -->
+                    <div class="button-group">
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-save"></i> Save Schedule
+                        </button>
+                        <a href="{% url 'owner_dashboard' %}" class="btn-secondary">
+                            <i class="fas fa-times-circle"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Additional Info -->
+        
+    </div>
+    
+    <script>
+        // Add some interactive functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get all checkboxes
+            const checkboxes = document.querySelectorAll('.day-checkbox input');
+            
+            // Add visual feedback for checkbox selection
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const label = this.nextElementSibling;
+                    if (this.checked) {
+                        label.style.transform = 'scale(0.98)';
+                        setTimeout(() => {
+                            label.style.transform = '';
+                        }, 200);
+                    }
+                });
+            });
+            
+            // Time validation
+            const departureTime = document.querySelector('input[name="departure_time"]');
+            const arrivalTime = document.querySelector('input[name="arrival_time"]');
+            
+            function validateTimes() {
+                if (departureTime.value && arrivalTime.value) {
+                    if (departureTime.value >= arrivalTime.value) {
+                        arrivalTime.setCustomValidity('Arrival time must be after departure time');
+                    } else {
+                        arrivalTime.setCustomValidity('');
+                    }
+                }
+            }
+            
+            departureTime.addEventListener('change', validateTimes);
+            arrivalTime.addEventListener('change', validateTimes);
+            
+            // Fare input formatting
+            const fareInput = document.querySelector('input[name="fare"]');
+            if (fareInput) {
+                fareInput.addEventListener('blur', function() {
+                    if (this.value) {
+                        this.value = parseFloat(this.value).toFixed(2);
+                    }
+                });
+            }
+            
+            // Add hover effect to form groups
+            const formGroups = document.querySelectorAll('.form-group');
+            formGroups.forEach(group => {
+                group.addEventListener('mouseenter', function() {
+                    this.querySelectorAll('input, select').forEach(input => {
+                        if (document.activeElement !== input) {
+                            input.style.borderColor = '#90caf9';
+                        }
+                    });
+                });
+                
+                group.addEventListener('mouseleave', function() {
+                    this.querySelectorAll('input, select').forEach(input => {
+                        if (document.activeElement !== input && !input.style.borderColor === '#1976d2') {
+                            input.style.borderColor = '#e2e8f0';
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

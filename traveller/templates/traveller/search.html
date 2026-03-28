@@ -1,0 +1,150 @@
+{% extends 'traveller/base.html' %}
+
+{% block title %}Search Buses{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">Search Buses</h2>
+        
+        <!-- Search Form -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <form method="GET" action="{% url 'traveller:search' %}">
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label class="form-label fw-bold">From</label>
+                            <input type="text" name="source" class="form-control" 
+                                   value="{{ source }}" placeholder="Enter source city"
+                                   list="sourceList">
+                            <datalist id="sourceList">
+                                {% for src in all_sources %}
+                                <option value="{{ src }}">
+                                {% endfor %}
+                            </datalist>
+                        </div>
+                        
+                        <div class="col-md-5">
+                            <label class="form-label fw-bold">To</label>
+                            <input type="text" name="destination" class="form-control" 
+                                   value="{{ destination }}" placeholder="Enter destination city"
+                                   list="destList">
+                            <datalist id="destList">
+                                {% for dest in all_destinations %}
+                                <option value="{{ dest }}">
+                                {% endfor %}
+                            </datalist>
+                        </div>
+                        
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Search Results -->
+        {% if source or destination %}
+        <h4 class="mb-3">
+            Search Results 
+            {% if total_results %}<span class="badge bg-secondary">{{ total_results }} buses found</span>{% endif %}
+        </h4>
+
+        <div class="row">
+            {% for bus in buses %}
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">{{ bus.bus_name }}</h5>
+                            <span class="badge bg-light text-dark">{{ bus.bus_type }}</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-5 text-center">
+                                <h6 class="text-success">From</h6>
+                                <p class="fw-bold">{{ bus.route.source_name }}</p>
+                            </div>
+                            <div class="col-2 text-center">
+                                <i class="fas fa-arrow-right fa-2x text-muted"></i>
+                            </div>
+                            <div class="col-5 text-center">
+                                <h6 class="text-danger">To</h6>
+                                <p class="fw-bold">{{ bus.route.destination_name }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <small class="text-muted d-block">Bus Number</small>
+                                <strong>{{ bus.bus_number }}</strong>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted d-block">Total Seats</small>
+                                <strong>{{ bus.total_seats }}</strong>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <a href="{% url 'traveller:bus_detail' bus.id %}" class="btn btn-primary">
+                                <i class="fas fa-eye"></i> View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-info-circle fa-2x mb-3"></i>
+                    <h5>No buses found</h5>
+                    <p class="mb-0">Try searching with different locations.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1&source={{ source }}&destination={{ destination }}">
+                        &laquo; First
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}&source={{ source }}&destination={{ destination }}">
+                        Previous
+                    </a>
+                </li>
+                {% endif %}
+
+                <li class="page-item active">
+                    <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                </li>
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}&source={{ source }}&destination={{ destination }}">
+                        Next
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}&source={{ source }}&destination={{ destination }}">
+                        Last &raquo;
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends 'traveller/base.html' %}
+{% load static %}
+
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-1">My Bookings</h4>
+                            <p class="mb-0">View and manage all your bus bookings</p>
+                        </div>
+                        <i class="fas fa-ticket-alt fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center h-100 stat-card">
+                <div class="card-body">
+                    <i class="fas fa-ticket-alt fa-2x text-primary mb-2"></i>
+                    <h5>{{ total_bookings|default:"0" }}</h5>
+                    <p class="text-muted mb-0">Total Bookings</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center h-100 stat-card">
+                <div class="card-body">
+                    <i class="fas fa-clock fa-2x text-success mb-2"></i>
+                    <h5>{{ upcoming_bookings.count|default:"0" }}</h5>
+                    <p class="text-muted mb-0">Upcoming</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center h-100 stat-card">
+                <div class="card-body">
+                    <i class="fas fa-check-circle fa-2x text-info mb-2"></i>
+                    <h5>{{ completed_count|default:"0" }}</h5>
+                    <p class="text-muted mb-0">Completed</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center h-100 stat-card">
+                <div class="card-body">
+                    <i class="fas fa-times-circle fa-2x text-danger mb-2"></i>
+                    <h5>{{ cancelled_count|default:"0" }}</h5>
+                    <p class="text-muted mb-0">Cancelled</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <ul class="nav nav-tabs" id="bookingTabs">
+                        <li class="nav-item">
+                            <a class="nav-link {% if status_filter == '' %}active{% endif %}" 
+                               href="?status=">All Bookings</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if status_filter == 'upcoming' %}active{% endif %}" 
+                               href="?status=upcoming">
+                                Upcoming <span class="badge bg-success">{{ upcoming_bookings.count }}</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if status_filter == 'completed' %}active{% endif %}" 
+                               href="?status=completed">Completed</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if status_filter == 'cancelled' %}active{% endif %}" 
+                               href="?status=cancelled">Cancelled</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Bookings -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h5 class="mb-3"><i class="fas fa-clock text-success"></i> Upcoming Bookings</h5>
+            {% if upcoming_bookings %}
+                {% for booking in upcoming_bookings %}
+                <div class="card mb-3 booking-card">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-3">
+                                <h5 class="text-primary mb-1">{{ booking.schedule.bus.bus_name }}</h5>
+                                <p class="text-muted small mb-0">{{ booking.schedule.bus.bus_number }}</p>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-map-marker-alt text-success me-2"></i>
+                                    <div>
+                                        <small class="text-muted">From</small>
+                                        <p class="mb-0 fw-bold">{{ booking.schedule.bus.route.source_name }}</p>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center mt-2">
+                                    <i class="fas fa-flag-checkered text-danger me-2"></i>
+                                    <div>
+                                        <small class="text-muted">To</small>
+                                        <p class="mb-0 fw-bold">{{ booking.schedule.bus.route.destination_name }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="text-center">
+                                    <small class="text-muted">Travel Date</small>
+                                    <p class="mb-0 fw-bold">{{ booking.travel_date|date:"d M Y" }}</p>
+                                    <small class="text-muted">{{ booking.schedule.departure_time|time:"g:i A" }}</small>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="text-center">
+                                    <small class="text-muted">Seats</small>
+                                    <p class="mb-0 fw-bold">{{ booking.seat_numbers|join:", " }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <a href="{% url 'traveller:booking_detail' booking.id %}" 
+                                   class="btn btn-outline-primary w-100">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center py-4 bg-light rounded">
+                    <i class="fas fa-calendar-check fa-3x text-muted mb-3"></i>
+                    <h6>No upcoming bookings</h6>
+                    <a href="{% url 'traveller:map_search' %}" class="btn btn-primary mt-2">
+                        <i class="fas fa-map-marked-alt"></i> Book a Bus
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

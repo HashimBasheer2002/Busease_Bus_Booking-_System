@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Bus - BusEase</title>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a4c8c 0%, #1e6bb8 50%, #2c7be5 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative;
+        }
+        
+        /* Animated background particles effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: radial-gradient(circle at 10% 20%, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+            pointer-events: none;
+            animation: moveBackground 20s linear infinite;
+        }
+        
+        @keyframes moveBackground {
+            0% {
+                transform: translate(0, 0);
+            }
+            100% {
+                transform: translate(30px, 30px);
+            }
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Card Styling */
+        .form-card {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .form-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Header */
+        .form-header {
+            background: linear-gradient(135deg, #1565c0 0%, #1976d2 50%, #2196f3 100%);
+            padding: 36px 40px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .form-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        
+        .form-header::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -10%;
+            width: 150px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        
+        .form-header h2 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .form-header h2 i {
+            font-size: 36px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+        
+        .form-header p {
+            font-size: 14px;
+            opacity: 0.95;
+            margin: 0;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Form Body */
+        .form-body {
+            padding: 44px;
+            background: white;
+        }
+        
+        /* Section Styling */
+        .form-section {
+            margin-bottom: 36px;
+            border-bottom: 2px solid #eef2fa;
+            padding-bottom: 28px;
+        }
+        
+        .form-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .section-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #1565c0;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 8px;
+            border-bottom: 3px solid #2196f3;
+            display: inline-flex;
+        }
+        
+        .section-title i {
+            font-size: 24px;
+            color: #2196f3;
+        }
+        
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #1a2c3e;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .form-group label i {
+            color: #1976d2;
+            margin-right: 8px;
+            width: 20px;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+            background: #fafcff;
+        }
+        
+        .form-group input:hover,
+        .form-group select:hover {
+            border-color: #90caf9;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #1976d2;
+            box-shadow: 0 0 0 4px rgba(25, 118, 210, 0.15);
+            background: white;
+        }
+        
+        /* File Input Styling */
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            z-index: 2;
+        }
+        
+        .file-input-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #475569;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .file-input-wrapper:hover .file-input-label {
+            border-color: #1976d2;
+            background: #f0f7ff;
+        }
+        
+        .file-input-label i {
+            font-size: 20px;
+            color: #1976d2;
+        }
+        
+        .file-input-label span {
+            flex: 1;
+        }
+        
+        .file-name {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 6px;
+            display: block;
+        }
+        
+        /* Alert/Warning Box */
+        .alert-warning {
+            background: linear-gradient(135deg, #fff8e7 0%, #fff3e0 100%);
+            border-left: 4px solid #f57c00;
+            padding: 20px 24px;
+            border-radius: 16px;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .alert-warning i {
+            font-size: 28px;
+            color: #f57c00;
+        }
+        
+        .alert-warning p {
+            margin: 0;
+            color: #e65100;
+            flex: 1;
+            line-height: 1.5;
+        }
+        
+        .alert-warning p strong {
+            font-weight: 700;
+        }
+        
+        .alert-warning a {
+            color: #1976d2;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: white;
+            border-radius: 40px;
+            transition: all 0.3s ease;
+        }
+        
+        .alert-warning a:hover {
+            background: #1976d2;
+            color: white;
+            transform: translateX(4px);
+        }
+        
+        .alert-warning a i {
+            font-size: 14px;
+            color: inherit;
+        }
+        
+        /* Button Styling */
+        .button-group {
+            display: flex;
+            gap: 16px;
+            margin-top: 36px;
+            padding-top: 28px;
+            border-top: 2px solid #eef2fa;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #1565c0 0%, #1976d2 50%, #2196f3 100%);
+            color: white;
+            border: none;
+            padding: 14px 36px;
+            border-radius: 48px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(25, 118, 210, 0.4);
+        }
+        
+        .btn-primary:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: #1565c0;
+            border: 2px solid #cbd5e1;
+            padding: 14px 32px;
+            border-radius: 48px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            border-color: #1976d2;
+            background: #f0f7ff;
+            transform: translateY(-2px);
+        }
+        
+        /* Error Messages */
+        .error-message {
+            color: #e53e3e;
+            font-size: 12px;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .error-message i {
+            font-size: 12px;
+        }
+        
+        /* Help Text */
+        .help-text {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 6px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 640px) {
+            .form-body {
+                padding: 28px;
+            }
+            
+            .form-header {
+                padding: 28px;
+            }
+            
+            .form-header h2 {
+                font-size: 24px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .btn-primary, .btn-secondary {
+                justify-content: center;
+            }
+            
+            .alert-warning {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+        
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #1976d2;
+            border-radius: 5px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0d47a1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="form-card">
+            <!-- Header -->
+            <div class="form-header">
+                <h2>
+                    <i class="fas fa-bus"></i>
+                    Add New Bus
+                </h2>
+                <p><i class="fas fa-check-circle"></i> Register your bus with complete details and required documents</p>
+            </div>
+            
+            <!-- Form Body -->
+            <div class="form-body">
+                <!-- If no routes available -->
+                {% if bus_form.fields.route.queryset.count == 0 %}
+                <div class="alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>
+                        <strong>No approved routes available!</strong><br>
+                        You need to create a route first before adding a bus to the system.
+                    </p>
+                    <a href="{% url 'add_route' %}">
+                        <i class="fas fa-plus-circle"></i> Create Route
+                    </a>
+                </div>
+                {% endif %}
+                
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <!-- Bus Details Section -->
+                    <div class="form-section">
+                        <div class="section-title">
+                            <i class="fas fa-info-circle"></i>
+                            Bus Details
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="{{ bus_form.bus_name.id_for_label }}">
+                                <i class="fas fa-tag"></i> Bus Name
+                            </label>
+                            {{ bus_form.bus_name }}
+                            {% if bus_form.bus_name.errors %}
+                                <div class="error-message">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ bus_form.bus_name.errors }}
+                                </div>
+                            {% endif %}
+                            <div class="help-text"><i class="fas fa-lightbulb"></i> Example: "Royal Express", "City Cruiser"</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="{{ bus_form.bus_number.id_for_label }}">
+                                <i class="fas fa-hashtag"></i> Bus Number
+                            </label>
+                            {{ bus_form.bus_number }}
+                            {% if bus_form.bus_number.errors %}
+                                <div class="error-message">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ bus_form.bus_number.errors }}
+                                </div>
+                            {% endif %}
+                            <div class="help-text"><i class="fas fa-lightbulb"></i> Example: "KA-01-AB-1234" (Unique registration number)</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="{{ bus_form.bus_type.id_for_label }}">
+                                <i class="fas fa-chair"></i> Bus Type
+                            </label>
+                            {{ bus_form.bus_type }}
+                            {% if bus_form.bus_type.errors %}
+                                <div class="error-message">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ bus_form.bus_type.errors }}
+                                </div>
+                            {% endif %}
+                            <div class="help-text"><i class="fas fa-lightbulb"></i> AC, Non-AC, Sleeper, or Seater</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="{{ bus_form.total_seats.id_for_label }}">
+                                <i class="fas fa-users"></i> Total Seats
+                            </label>
+                            {{ bus_form.total_seats }}
+                            {% if bus_form.total_seats.errors %}
+                                <div class="error-message">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ bus_form.total_seats.errors }}
+                                </div>
+                            {% endif %}
+                            <div class="help-text"><i class="fas fa-lightbulb"></i> Number of passenger seats in the bus</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="{{ bus_form.route.id_for_label }}">
+                                <i class="fas fa-route"></i> Select Route
+                            </label>
+                            {{ bus_form.route }}
+                            {% if bus_form.route.errors %}
+                                <div class="error-message">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ bus_form.route.errors }}
+                                </div>
+                            {% endif %}
+                            <div class="help-text"><i class="fas fa-lightbulb"></i> Choose an approved route for this bus</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Documents Section -->
+                    <div class="form-section">
+                        <div class="section-title">
+                            <i class="fas fa-file-alt"></i>
+                            Required Documents
+                        </div>
+                        
+                        <!-- RC Book -->
+                        <div class="form-group">
+                            <label><i class="fas fa-file-pdf"></i> RC Book (Registration Certificate)</label>
+                            <div class="file-input-wrapper">
+                                <input type="file" name="rc_book" id="rc_book" accept=".pdf,.jpg,.jpeg,.png">
+                                <div class="file-input-label">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <span>Choose RC Book document</span>
+                                </div>
+                            </div>
+                            <div class="help-text"><i class="fas fa-check-circle"></i> Upload PDF or image (Max 10MB)</div>
+                        </div>
+                        
+                        <!-- Insurance -->
+                        <div class="form-group">
+                            <label><i class="fas fa-shield-alt"></i> Insurance Certificate</label>
+                            <div class="file-input-wrapper">
+                                <input type="file" name="insurance" id="insurance" accept=".pdf,.jpg,.jpeg,.png">
+                                <div class="file-input-label">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <span>Choose Insurance document</span>
+                                </div>
+                            </div>
+                            <div class="help-text"><i class="fas fa-check-circle"></i> Valid insurance certificate required</div>
+                        </div>
+                        
+                        <!-- Permit -->
+                        <div class="form-group">
+                            <label><i class="fas fa-id-card"></i> Route Permit</label>
+                            <div class="file-input-wrapper">
+                                <input type="file" name="permit" id="permit" accept=".pdf,.jpg,.jpeg,.png">
+                                <div class="file-input-label">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <span>Choose Permit document</span>
+                                </div>
+                            </div>
+                            <div class="help-text"><i class="fas fa-check-circle"></i> Valid route permit document</div>
+                        </div>
+                        
+                        <!-- Pollution Certificate -->
+                        <div class="form-group">
+                            <label><i class="fas fa-leaf"></i> Pollution Certificate (PUC)</label>
+                            <div class="file-input-wrapper">
+                                <input type="file" name="pollution_certificate" id="pollution_certificate" accept=".pdf,.jpg,.jpeg,.png">
+                                <div class="file-input-label">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <span>Choose Pollution Certificate</span>
+                                </div>
+                            </div>
+                            <div class="help-text"><i class="fas fa-check-circle"></i> Valid PUC certificate required</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="button-group">
+                        <button type="submit" class="btn-primary" {% if bus_form.fields.route.queryset.count == 0 %}disabled{% endif %}>
+                            <i class="fas fa-plus-circle"></i>
+                            Add Bus
+                        </button>
+                        <a href="{% url 'owner_dashboard' %}" class="btn-secondary">
+                            <i class="fas fa-times-circle"></i>
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- JavaScript for file input display -->
+    <script>
+        // Show selected file names for file inputs
+        document.querySelectorAll('input[type="file"]').forEach(input => {
+            input.addEventListener('change', function(e) {
+                const fileName = this.files[0] ? this.files[0].name : 'Choose file';
+                const labelSpan = this.parentElement.querySelector('.file-input-label span');
+                if (labelSpan) {
+                    labelSpan.textContent = fileName;
+                }
+            });
+        });
+        
+        // Add smooth hover effects
+        document.querySelectorAll('.form-group input, .form-group select').forEach(field => {
+            field.addEventListener('focus', function() {
+                this.parentElement.classList.add('focused');
+            });
+            field.addEventListener('blur', function() {
+                this.parentElement.classList.remove('focused');
+            });
+        });
+    </script>
+</body>
+</html>

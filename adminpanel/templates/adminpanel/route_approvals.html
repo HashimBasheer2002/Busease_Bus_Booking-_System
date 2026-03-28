@@ -1,0 +1,570 @@
+{% extends 'adminpanel/base_admin.html' %}
+{% load static %}
+
+{% block title %}Route Approvals{% endblock %}
+{% block page_title %}Route Approval Management{% endblock %}
+{% block active_page %}routes{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .page-header h2 {
+        color: #333;
+        font-size: 24px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+    }
+
+    .page-header h2 i {
+        color: #0d6efd;
+    }
+
+    .filter-section {
+        display: flex;
+        gap: 10px;
+    }
+
+    .filter-select {
+        padding: 8px 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 14px;
+        min-width: 150px;
+        background: white;
+    }
+
+    .pending-badge {
+        background: #fff3e0;
+        color: #fd7e14;
+        padding: 5px 12px;
+        border-radius: 30px;
+        font-size: 14px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .pending-badge i {
+        font-size: 12px;
+    }
+
+    .routes-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 25px;
+        margin-top: 20px;
+    }
+
+    .route-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+        border: 1px solid #e0e0e0;
+        position: relative;
+        cursor: pointer;
+    }
+
+    .route-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 24px rgba(13,110,253,0.15);
+        border-color: #0d6efd;
+    }
+
+    .route-header {
+        background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+        color: white;
+        padding: 20px;
+        position: relative;
+    }
+
+    .route-header h3 {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0 0 10px 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .route-header h3 i {
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .route-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+        opacity: 0.9;
+    }
+
+    .route-date {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .route-badge {
+        background: rgba(255,255,255,0.2);
+        padding: 4px 12px;
+        border-radius: 30px;
+        font-weight: 500;
+        font-size: 12px;
+    }
+
+    .route-body {
+        padding: 20px;
+    }
+
+    .route-point {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+
+    .route-point i {
+        width: 20px;
+        text-align: center;
+    }
+
+    .source-icon { color: #28a745; }
+    .dest-icon { color: #dc3545; }
+
+    .point-details {
+        flex: 1;
+    }
+
+    .point-label {
+        font-size: 11px;
+        color: #666;
+        margin-bottom: 2px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .point-name {
+        font-weight: 600;
+        color: #333;
+        font-size: 15px;
+    }
+
+    .stops-section {
+        margin: 15px 0;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+
+    .stops-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .stops-title i {
+        color: #0d6efd;
+    }
+
+    .stops-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .stop-item {
+        background: white;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        color: #555;
+        border: 1px solid #e0e0e0;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .stop-item i {
+        color: #0d6efd;
+        font-size: 8px;
+    }
+
+    .owner-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        margin: 15px 0;
+    }
+
+    .owner-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #0d6efd;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+    .owner-details {
+        flex: 1;
+    }
+
+    .owner-name {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 2px;
+        font-size: 14px;
+    }
+
+    .owner-email {
+        font-size: 12px;
+        color: #666;
+    }
+
+    .route-footer {
+        padding: 20px;
+        border-top: 1px solid #f0f0f0;
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-approve {
+        flex: 1;
+        background: #28a745;
+        color: white;
+        border: none;
+        padding: 10px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn-approve:hover {
+        background: #218838;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(40,167,69,0.3);
+    }
+
+    .btn-reject {
+        flex: 1;
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 10px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn-reject:hover {
+        background: #c82333;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(220,53,69,0.3);
+    }
+
+    .btn-view {
+        flex: 1;
+        background: #0d6efd;
+        color: white;
+        border: none;
+        padding: 10px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-view:hover {
+        background: #0b5ed7;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(13,110,253,0.3);
+    }
+
+    .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 60px;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .empty-state i {
+        font-size: 60px;
+        color: #ccc;
+        margin-bottom: 20px;
+    }
+
+    .empty-state h4 {
+        color: #333;
+        margin-bottom: 10px;
+        font-size: 20px;
+    }
+
+    .empty-state p {
+        color: #666;
+        font-size: 14px;
+    }
+
+    /* Modal Styles */
+    .modal-content {
+        border-radius: 16px;
+        border: none;
+    }
+
+    .modal-header {
+        background: #dc3545;
+        color: white;
+        border-radius: 16px 16px 0 0;
+        padding: 15px 20px;
+    }
+
+    .modal-header .btn-close {
+        filter: brightness(0) invert(1);
+    }
+
+    .modal-body {
+        padding: 20px;
+    }
+
+    .modal-footer {
+        padding: 15px 20px;
+        border-top: 1px solid #f0f0f0;
+    }
+
+    @media (max-width: 768px) {
+        .routes-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .route-footer {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <!-- Header with title only -->
+    <div class="page-header">
+        <h2>
+            <i class="fas fa-route"></i>
+            Route Approval Management
+        </h2>
+        <div class="filter-section">
+            <span class="pending-badge">
+                <i class="fas fa-clock"></i> {{ pending_routes.count }} Pending Routes
+            </span>
+        </div>
+    </div>
+
+    <!-- Pending Routes Grid -->
+    {% if pending_routes %}
+    <div class="routes-grid">
+        {% for route in pending_routes %}
+        <div class="route-card" data-route-id="{{ route.id }}">
+            <div class="route-header">
+                <h3>
+                    <i class="fas fa-map-marked-alt"></i>
+                    {{ route.route_name|truncatechars:30 }}
+                </h3>
+                <div class="route-meta">
+                    <span class="route-date">
+                        <i class="fas fa-calendar-alt"></i>
+                        {{ route.created_at|date:"d M Y, h:i A" }}
+                    </span>
+                    <span class="route-badge">
+                        <i class="fas fa-stop"></i> {{ route.stops|length }} stops
+                    </span>
+                </div>
+            </div>
+            
+            <div class="route-body">
+                <!-- Source -->
+                <div class="route-point">
+                    <i class="fas fa-circle source-icon"></i>
+                    <div class="point-details">
+                        <div class="point-label">FROM</div>
+                        <div class="point-name">{{ route.source_name }}</div>
+                    </div>
+                </div>
+
+                <!-- Stops Preview (first 3 stops) -->
+                {% if route.stops %}
+                <div class="stops-section">
+                    <div class="stops-title">
+                        <i class="fas fa-stop"></i>
+                        Stops along the route
+                    </div>
+                    <div class="stops-list">
+                        {% for stop in route.stops|slice:":3" %}
+                        <span class="stop-item">
+                            <i class="fas fa-circle"></i> {{ stop.name }}
+                        </span>
+                        {% endfor %}
+                        {% if route.stops|length > 3 %}
+                        <span class="stop-item">
+                            <i class="fas fa-ellipsis-h"></i> +{{ route.stops|length|add:"-3" }} more
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Destination -->
+                <div class="route-point">
+                    <i class="fas fa-flag-checkered dest-icon"></i>
+                    <div class="point-details">
+                        <div class="point-label">TO</div>
+                        <div class="point-name">{{ route.destination_name }}</div>
+                    </div>
+                </div>
+
+                <!-- Owner Info -->
+                <div class="owner-info">
+                    <div class="owner-avatar">
+                        {{ route.owner.username|first|upper }}
+                    </div>
+                    <div class="owner-details">
+                        <div class="owner-name">{{ route.owner.username }}</div>
+                        <div class="owner-email">{{ route.owner.email }}</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="route-footer" onclick="event.stopPropagation();">
+                <form method="POST" action="{% url 'adminpanel:approve_route' route.id %}" class="d-inline" style="flex: 1;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-approve" onclick="return confirm('Are you sure you want to approve this route?')">
+                        <i class="fas fa-check"></i> Approve
+                    </button>
+                </form>
+                <button type="button" class="btn-reject" data-bs-toggle="modal" data-bs-target="#rejectModal{{ route.id }}" onclick="event.stopPropagation();">
+                    <i class="fas fa-times"></i> Reject
+                </button>
+                <a href="{% url 'adminpanel:admin_route_detail' route.id %}" class="btn-view" onclick="event.stopPropagation();">
+                    <i class="fas fa-eye"></i> View
+                </a>
+            </div>
+        </div>
+
+        <!-- Reject Modal for each route -->
+        <div class="modal fade" id="rejectModal{{ route.id }}" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="POST" action="{% url 'adminpanel:reject_route' route.id %}">
+                        {% csrf_token %}
+                        <div class="modal-header">
+                            <h5 class="modal-title">
+                                <i class="fas fa-times-circle me-2"></i>
+                                Reject Route
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Are you sure you want to reject the route <strong>"{{ route.route_name }}"</strong>?</p>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Reason for rejection</label>
+                                <textarea name="reason" class="form-control" rows="3" placeholder="Enter reason for rejection..."></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-times"></i> Reject Route
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Empty State -->
+    <div class="empty-state">
+        <i class="fas fa-check-circle"></i>
+        <h4>No Pending Routes</h4>
+        <p>All routes have been reviewed. Check back later for new submissions.</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function viewRouteDetails(routeId) {
+        window.location.href = '?route_id=' + routeId;
+    }
+
+    // Optional: Add click handler for the whole card if you want to navigate to details
+    document.querySelectorAll('.route-card').forEach(card => {
+        card.addEventListener('click', function(e) {
+            // Don't trigger if clicking on buttons, forms, or links
+            if (e.target.closest('button') || e.target.closest('form') || e.target.closest('a')) {
+                return;
+            }
+            // Navigate to details page using the data attribute
+            const routeId = this.dataset.routeId;
+            if (routeId) {
+                window.location.href = "{% url 'adminpanel:admin_route_detail' 0 %}".replace('0', routeId);
+            }
+        });
+    });
+</script>
+{% endblock %}

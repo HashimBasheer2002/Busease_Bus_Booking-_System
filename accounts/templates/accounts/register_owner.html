@@ -1,0 +1,846 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register as Bus Owner - BUSEASE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #0d47a1;
+            --primary-light: #e8f0fe;
+            --accent: #ff7b4a;
+            --white: #ffffff;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --dark: #202124;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+            position: relative;
+        }
+        
+        /* Hero background */
+        .hero-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            z-index: -2;
+        }
+        
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" opacity="0.05"><path d="M20 20 L80 20 L80 80 L20 80 Z" fill="none" stroke="white" stroke-width="2"/><circle cx="50" cy="50" r="30" fill="none" stroke="white" stroke-width="2"/></svg>') repeat;
+            background-size: 80px 80px;
+            animation: move 60s linear infinite;
+        }
+        
+        @keyframes move {
+            from { transform: translateX(0) translateY(0); }
+            to { transform: translateX(100px) translateY(100px); }
+        }
+        
+        /* Navbar */
+        .navbar {
+            background: transparent !important;
+            padding: 25px 0;
+            margin-bottom: 20px;
+        }
+        
+        .navbar-brand {
+            font-size: 2rem;
+            font-weight: 800;
+            color: white !important;
+            letter-spacing: -0.5px;
+            text-decoration: none;
+        }
+        
+        .navbar-brand i {
+            color: var(--accent);
+            margin-right: 8px;
+        }
+        
+        .nav-link {
+            color: rgba(255,255,255,0.8) !important;
+            font-weight: 500;
+            padding: 8px 18px !important;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        
+        .nav-link:hover {
+            color: white !important;
+        }
+        
+        /* Register Card */
+        .register-card {
+            background: var(--white);
+            border-radius: 32px;
+            padding: 0;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+            max-width: 700px;
+            margin: 0 auto;
+            animation: fadeInUp 0.6s ease;
+            overflow: hidden;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .register-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .register-header i {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.2));
+        }
+        
+        .register-header h3 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 2rem;
+        }
+        
+        .register-header p {
+            margin: 10px 0 0;
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+        
+        .register-body {
+            padding: 40px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        /* Custom scrollbar */
+        .register-body::-webkit-scrollbar {
+            width: 5px;
+        }
+        
+        .register-body::-webkit-scrollbar-track {
+            background: #e9ecef;
+        }
+        
+        .register-body::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 5px;
+        }
+        
+        .form-section {
+            background: var(--light);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .form-section h5 {
+            color: var(--dark);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary);
+            font-weight: 600;
+        }
+        
+        .form-section h5 i {
+            color: var(--primary);
+            margin-right: 10px;
+        }
+        
+        .form-label {
+            color: var(--dark);
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .form-label i {
+            color: var(--primary);
+            margin-right: 6px;
+        }
+        
+        .input-group {
+            background: var(--white);
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        
+        .input-group:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26,115,232,0.1);
+        }
+        
+        .input-group-text {
+            background: transparent;
+            border: none;
+            color: var(--primary);
+            padding: 12px 15px;
+        }
+        
+        .form-control, .form-select {
+            background: transparent;
+            border: none;
+            padding: 12px 15px 12px 0;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+        
+        .form-control::placeholder {
+            color: #adb5bd;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            background: transparent;
+            outline: none;
+            box-shadow: none;
+        }
+        
+        .form-select {
+            color: var(--dark);
+        }
+        
+        .form-select option {
+            background: var(--white);
+            color: var(--dark);
+        }
+        
+        textarea.form-control {
+            padding: 12px 15px;
+        }
+        
+        .file-upload-wrapper {
+            position: relative;
+            margin-bottom: 10px;
+        }
+        
+        .file-upload-wrapper input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            z-index: 2;
+        }
+        
+        .file-upload-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: var(--light);
+            border: 2px dashed #e9ecef;
+            border-radius: 12px;
+            color: var(--gray);
+            transition: all 0.3s;
+        }
+        
+        .file-upload-label i {
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+        
+        .file-upload-wrapper:hover .file-upload-label {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+        
+        .file-name {
+            font-size: 0.8rem;
+            color: var(--primary);
+            margin-top: 5px;
+        }
+        
+        .password-strength {
+            height: 4px;
+            border-radius: 2px;
+            margin-top: 10px;
+            transition: all 0.3s;
+            background: #e9ecef;
+            width: 0;
+        }
+        
+        .password-requirements {
+            font-size: 0.75rem;
+            color: var(--gray);
+            margin-top: 10px;
+        }
+        
+        .password-requirements i {
+            margin-right: 5px;
+            font-size: 0.7rem;
+        }
+        
+        .password-requirements .valid i {
+            color: #28a745;
+        }
+        
+        .errorlist {
+            list-style: none;
+            padding: 0;
+            margin: 5px 0 0;
+            color: #dc3545;
+            font-size: 0.8rem;
+        }
+        
+        .helptext {
+            font-size: 0.75rem;
+            color: var(--gray);
+            margin-top: 5px;
+            display: block;
+        }
+        
+        .btn-register {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-weight: 700;
+            font-size: 1rem;
+            border-radius: 40px;
+            transition: all 0.3s;
+            width: 100%;
+            margin: 20px 0;
+            box-shadow: 0 4px 12px rgba(26,115,232,0.3);
+        }
+        
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(26,115,232,0.4);
+        }
+        
+        .alert {
+            background: var(--primary-light);
+            border: none;
+            color: var(--primary-dark);
+            border-radius: 12px;
+            padding: 12px 15px;
+            margin-bottom: 25px;
+        }
+        
+        .form-check-label {
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+        
+        .form-check-input {
+            background: var(--white);
+            border: 2px solid #e9ecef;
+        }
+        
+        .form-check-input:checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .login-link p {
+            color: var(--gray);
+        }
+        
+        .login-link a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+        
+        .login-link a:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+        
+        /* Modal Styles */
+        .modal-content {
+            background: var(--white);
+            border: none;
+            border-radius: 20px;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-radius: 20px 20px 0 0;
+            border: none;
+        }
+        
+        .modal-header .btn-close {
+            filter: invert(1) grayscale(100%) brightness(200%);
+        }
+        
+        .modal-body {
+            color: var(--dark);
+        }
+        
+        .modal-footer {
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .btn-secondary {
+            background: var(--gray);
+            border: none;
+            color: white;
+            border-radius: 30px;
+            padding: 8px 24px;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        @media (max-width: 768px) {
+            .register-body {
+                padding: 25px;
+            }
+            
+            .register-header {
+                padding: 30px;
+            }
+            
+            .register-header h3 {
+                font-size: 1.6rem;
+            }
+            
+            .form-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Background -->
+    <div class="hero-bg"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-bus"></i> BUSEASE
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Services</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Contact</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="register-card">
+            <!-- Header -->
+            <div class="register-header">
+                <i class="fas fa-bus"></i>
+                <h3>Bus Owner Registration</h3>
+                <p>Join BUSEASE as a verified bus operator</p>
+            </div>
+            
+            <!-- Body -->
+            <div class="register-body">
+                <!-- Messages -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert d-flex align-items-center">
+                            <i class="fas fa-info-circle me-2"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <!-- Registration Form -->
+                <form method="POST" action="{% url 'register_owner' %}" enctype="multipart/form-data" id="registrationForm">
+                    {% csrf_token %}
+                    
+                    <!-- Account Information Section -->
+                    <div class="form-section">
+                        <h5><i class="fas fa-user-circle"></i> Account Information</h5>
+                        
+                        <!-- Username Field -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-user"></i> Username
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-user"></i>
+                                </span>
+                                <input type="text" class="form-control" name="username" 
+                                       value="{{ form.username.value|default:'' }}"
+                                       placeholder="Choose a username" required>
+                            </div>
+                            {% if form.username.errors %}
+                                <ul class="errorlist">
+                                    {% for error in form.username.errors %}
+                                        <li><i class="fas fa-times-circle me-1"></i>{{ error }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Email Field -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-envelope"></i> Email
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-envelope"></i>
+                                </span>
+                                <input type="email" class="form-control" name="email" 
+                                       value="{{ form.email.value|default:'' }}"
+                                       placeholder="Enter your email" required>
+                            </div>
+                            {% if form.email.errors %}
+                                <ul class="errorlist">
+                                    {% for error in form.email.errors %}
+                                        <li><i class="fas fa-times-circle me-1"></i>{{ error }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Password Field -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-lock"></i> Password
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-lock"></i>
+                                </span>
+                                <input type="password" class="form-control" name="password1" 
+                                       id="password1" placeholder="Create a password" required>
+                            </div>
+                            <div class="password-strength" id="passwordStrength"></div>
+                            <div class="password-requirements" id="passwordRequirements">
+                                <div id="length"><i class="fas fa-circle"></i> At least 8 characters</div>
+                                <div id="number"><i class="fas fa-circle"></i> Contains at least one number</div>
+                                <div id="uppercase"><i class="fas fa-circle"></i> Contains at least one uppercase</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Confirm Password Field -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-lock"></i> Confirm Password
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-lock"></i>
+                                </span>
+                                <input type="password" class="form-control" name="password2" 
+                                       id="password2" placeholder="Confirm your password" required>
+                            </div>
+                            <div id="passwordMatch" class="helptext"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Company Information Section -->
+                    <div class="form-section">
+                        <h5><i class="fas fa-building"></i> Company Information</h5>
+                        
+                        <!-- Company Name -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-building"></i> Company Name
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-building"></i>
+                                </span>
+                                <input type="text" class="form-control" name="company_name" 
+                                       value="{{ form.company_name.value|default:'' }}"
+                                       placeholder="Enter your company name" required>
+                            </div>
+                        </div>
+                        
+                        <!-- License Number -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-id-card"></i> License Number
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-id-card"></i>
+                                </span>
+                                <input type="text" class="form-control" name="license_number" 
+                                       value="{{ form.license_number.value|default:'' }}"
+                                       placeholder="Enter your RTO license number" required>
+                            </div>
+                        </div>
+                        
+                        <!-- Phone Number -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-phone"></i> Phone Number
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-phone"></i>
+                                </span>
+                                <input type="tel" class="form-control" name="phone_number" 
+                                       value="{{ form.phone_number.value|default:'' }}"
+                                       placeholder="Enter your contact number" required>
+                            </div>
+                        </div>
+                        
+                        <!-- Office Address -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-map-marker-alt"></i> Office Address
+                            </label>
+                            <textarea class="form-control" name="office_address" 
+                                      rows="3" placeholder="Enter your office address" required>{{ form.office_address.value|default:'' }}</textarea>
+                        </div>
+                    </div>
+                    
+                    <!-- Documents Section -->
+                    <div class="form-section">
+                        <h5><i class="fas fa-file-alt"></i> Documents</h5>
+                        
+                        <!-- License Document Upload -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-file-pdf"></i> License Document
+                            </label>
+                            <div class="file-upload-wrapper">
+                                <input type="file" name="license_document" id="licenseDoc" 
+                                       accept=".pdf,.jpg,.jpeg,.png" required>
+                                <div class="file-upload-label">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <span id="fileLabel">Choose license document (PDF, JPG, PNG)</span>
+                                </div>
+                            </div>
+                            <div id="fileName" class="file-name"></div>
+                            <div class="helptext">Max file size: 5MB. Allowed formats: PDF, JPG, PNG</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Terms and Conditions -->
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="terms" name="terms" required>
+                            <label class="form-check-label" for="terms">
+                                I agree to the <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal" style="color: var(--primary);">Terms & Conditions</a> and 
+                                <a href="#" data-bs-toggle="modal" data-bs-target="#privacyModal" style="color: var(--primary);">Privacy Policy</a>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Register Button -->
+                    <button type="submit" class="btn-register" id="registerBtn">
+                        <i class="fas fa-bus me-2"></i> Register as Bus Owner
+                    </button>
+                </form>
+                
+                <!-- Login Link -->
+                <div class="login-link">
+                    <p class="mb-0">
+                        Already have an account? <a href="{% url 'login' %}">Login here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Terms & Conditions Modal -->
+    <div class="modal fade" id="termsModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Terms & Conditions for Bus Owners</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>By registering as a Bus Owner on BUSEASE, you agree to:</p>
+                    <ul>
+                        <li>Provide accurate and verified business information</li>
+                        <li>Maintain valid RTO licenses and permits</li>
+                        <li>Ensure all buses meet safety standards</li>
+                        <li>Honor all bookings made through the platform</li>
+                        <li>Accept our commission structure for bookings</li>
+                        <li>Comply with all transportation regulations</li>
+                    </ul>
+                    <p class="mb-0">Your application will be verified by RTO admin before approval.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Privacy Policy Modal -->
+    <div class="modal fade" id="privacyModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Privacy Policy</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Your business information is protected. We collect:</p>
+                    <ul>
+                        <li>Business registration details for verification</li>
+                        <li>License documents for RTO approval</li>
+                        <li>Contact information for communication</li>
+                        <li>Bank details for payments (if applicable)</li>
+                    </ul>
+                    <p>Your data is encrypted and never shared without consent.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Form Validation Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // File input handling
+            const fileInput = document.getElementById('licenseDoc');
+            const fileLabel = document.getElementById('fileLabel');
+            const fileName = document.getElementById('fileName');
+            
+            fileInput.addEventListener('change', function(e) {
+                if (this.files && this.files[0]) {
+                    const file = this.files[0];
+                    fileLabel.textContent = file.name;
+                    fileName.innerHTML = `<i class="fas fa-check-circle" style="color: #28a745;"></i> Selected: ${file.name}`;
+                } else {
+                    fileLabel.textContent = 'Choose license document (PDF, JPG, PNG)';
+                    fileName.innerHTML = '';
+                }
+            });
+            
+            // Password validation
+            const password1 = document.getElementById('password1');
+            const password2 = document.getElementById('password2');
+            const strengthBar = document.getElementById('passwordStrength');
+            const requirements = {
+                length: document.getElementById('length'),
+                number: document.getElementById('number'),
+                uppercase: document.getElementById('uppercase')
+            };
+            const matchDiv = document.getElementById('passwordMatch');
+            
+            function checkPasswordStrength() {
+                const pwd = password1.value;
+                let strength = 0;
+                
+                if (pwd.length >= 8) {
+                    strength += 33;
+                    requirements.length.innerHTML = '<i class="fas fa-check-circle" style="color: #28a745;"></i> At least 8 characters';
+                } else {
+                    requirements.length.innerHTML = '<i class="fas fa-circle"></i> At least 8 characters';
+                }
+                
+                if (/\d/.test(pwd)) {
+                    strength += 33;
+                    requirements.number.innerHTML = '<i class="fas fa-check-circle" style="color: #28a745;"></i> Contains at least one number';
+                } else {
+                    requirements.number.innerHTML = '<i class="fas fa-circle"></i> Contains at least one number';
+                }
+                
+                if (/[A-Z]/.test(pwd)) {
+                    strength += 34;
+                    requirements.uppercase.innerHTML = '<i class="fas fa-check-circle" style="color: #28a745;"></i> Contains at least one uppercase';
+                } else {
+                    requirements.uppercase.innerHTML = '<i class="fas fa-circle"></i> Contains at least one uppercase';
+                }
+                
+                strengthBar.style.width = strength + '%';
+                if (strength < 33) {
+                    strengthBar.style.backgroundColor = '#dc3545';
+                } else if (strength < 66) {
+                    strengthBar.style.backgroundColor = '#ffc107';
+                } else {
+                    strengthBar.style.backgroundColor = '#28a745';
+                }
+            }
+            
+            function checkPasswordMatch() {
+                if (password2.value) {
+                    if (password1.value === password2.value) {
+                        matchDiv.innerHTML = '<i class="fas fa-check-circle" style="color: #28a745;"></i> Passwords match';
+                    } else {
+                        matchDiv.innerHTML = '<i class="fas fa-times-circle" style="color: #dc3545;"></i> Passwords do not match';
+                    }
+                } else {
+                    matchDiv.innerHTML = '';
+                }
+            }
+            
+            password1.addEventListener('input', function() {
+                checkPasswordStrength();
+                checkPasswordMatch();
+            });
+            
+            password2.addEventListener('input', checkPasswordMatch);
+            
+            // Form submission validation
+            document.getElementById('registrationForm').addEventListener('submit', function(e) {
+                const terms = document.getElementById('terms');
+                if (!terms.checked) {
+                    e.preventDefault();
+                    alert('Please agree to the Terms & Conditions to register.');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

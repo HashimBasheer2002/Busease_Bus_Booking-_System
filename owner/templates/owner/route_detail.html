@@ -1,0 +1,539 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ route.route_name }} - Route Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #0d47a1;
+            --primary-light: #e8f0fe;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --info: #17a2b8;
+            --gray: #6c757d;
+            --light: #f8f9fa;
+            --white: #ffffff;
+            --dark: #202124;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        .navbar-custom {
+            background: var(--white);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            padding: 12px 0;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary) !important;
+        }
+
+        .navbar-brand i {
+            color: var(--primary);
+            margin-right: 8px;
+        }
+
+        .nav-link {
+            color: var(--gray) !important;
+            font-weight: 500;
+            transition: all 0.3s;
+            border-radius: 8px;
+            padding: 8px 16px !important;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary) !important;
+            background: var(--primary-light);
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        /* Header */
+        .page-header {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .page-header h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+
+        .page-header h2 i {
+            color: var(--primary);
+            margin-right: 12px;
+        }
+
+        .btn-back {
+            background: var(--white);
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            border-radius: 40px;
+            padding: 10px 24px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-back:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateX(-5px);
+        }
+
+        /* Alert */
+        .alert-custom {
+            border: none;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            background: var(--white);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .alert-success-custom {
+            border-left: 4px solid var(--success);
+        }
+
+        .alert-warning-custom {
+            border-left: 4px solid var(--warning);
+        }
+
+        .alert-danger-custom {
+            border-left: 4px solid var(--danger);
+        }
+
+        .alert-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+
+        .alert-icon.success { background: #d4edda; color: var(--success); }
+        .alert-icon.warning { background: #fff3cd; color: var(--warning); }
+        .alert-icon.danger { background: #f8d7da; color: var(--danger); }
+
+        /* Cards */
+        .info-card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+            background: var(--white);
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            border: none;
+            padding: 18px 25px;
+            font-weight: 600;
+        }
+
+        .card-header i {
+            margin-right: 8px;
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        /* Map Container */
+        #map {
+            height: 500px;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border: 1px solid #e9ecef;
+        }
+
+        /* Stops List */
+        .stops-list {
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        .stop-item {
+            padding: 12px 15px;
+            margin: 8px 0;
+            background: var(--light);
+            border-radius: 12px;
+            border-left: 3px solid var(--primary);
+            transition: all 0.3s;
+        }
+
+        .stop-item:hover {
+            transform: translateX(5px);
+            background: var(--primary-light);
+        }
+
+        .stop-number {
+            width: 28px;
+            height: 28px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+
+        /* Info Row */
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        /* Stats Cards */
+        .stat-box {
+            background: var(--light);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-3px);
+            background: var(--primary-light);
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 20px;
+            }
+            
+            .page-header {
+                padding: 20px;
+                text-align: center;
+            }
+            
+            .page-header .d-flex {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .card-body {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'owner_dashboard' %}">
+                <i class="fas fa-bus"></i> BusEase
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'owner_dashboard' %}">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'route_list' %}">
+                            <i class="fas fa-map-marked-alt"></i> My Routes
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'add_route' %}">
+                            <i class="fas fa-plus-circle"></i> Add Route
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <!-- Header -->
+        <div class="page-header">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <h2>
+                        <i class="fas fa-route"></i> {{ route.route_name }}
+                    </h2>
+                    <p class="text-muted mb-0">Route details and map visualization</p>
+                </div>
+                <a href="{% url 'route_list' %}" class="btn-back">
+                    <i class="fas fa-arrow-left"></i> Back to Routes
+                </a>
+            </div>
+        </div>
+
+        <!-- Status Alert -->
+        <div class="alert-custom 
+            {% if route.verification_status == 'approved' %}alert-success-custom
+            {% elif route.verification_status == 'pending' %}alert-warning-custom
+            {% else %}alert-danger-custom{% endif %}">
+            <div class="d-flex align-items-center">
+                <div class="alert-icon {% if route.verification_status == 'approved' %}success{% elif route.verification_status == 'pending' %}warning{% else %}danger{% endif %}">
+                    <i class="fas {% if route.verification_status == 'approved' %}fa-check-circle{% elif route.verification_status == 'pending' %}fa-clock{% else %}fa-times-circle{% endif %} fa-2x"></i>
+                </div>
+                <div>
+                    <h5 class="mb-1">
+                        Route Status: {{ route.get_verification_status_display }}
+                    </h5>
+                    <p class="mb-0">
+                        {% if route.verification_status == 'approved' %}
+                            <i class="fas fa-check-circle text-success"></i> Your route has been approved! You can now add buses to this route.
+                        {% elif route.verification_status == 'pending' %}
+                            <i class="fas fa-clock text-warning"></i> Your route is awaiting admin approval. You'll be notified once it's reviewed.
+                        {% else %}
+                            <i class="fas fa-exclamation-triangle text-danger"></i> Your route has been rejected. Please contact admin for more information.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Map Column -->
+            <div class="col-lg-8">
+                <div class="info-card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-map"></i> Route Map</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="map"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Column -->
+            <div class="col-lg-4">
+                <!-- Route Info Card -->
+                <div class="info-card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-info-circle"></i> Route Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-row">
+                            <span class="info-label"><i class="fas fa-map-marker-alt text-success"></i> Source</span>
+                            <span class="info-value">{{ route.source_name }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label"><i class="fas fa-flag-checkered text-danger"></i> Destination</span>
+                            <span class="info-value">{{ route.destination_name }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label"><i class="fas fa-road"></i> Total Distance</span>
+                            <span class="info-value">{{ route.total_distance_km|default:"N/A" }} km</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label"><i class="fas fa-clock"></i> Est. Duration</span>
+                            <span class="info-value">{{ route.estimated_duration_minutes|default:"N/A" }} min</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label"><i class="fas fa-calendar"></i> Created On</span>
+                            <span class="info-value">{{ route.created_at|date:"d M Y, h:i A" }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coordinates Card -->
+                <div class="info-card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-map-pin"></i> Coordinates</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-row">
+                            <span class="info-label">Source Lat/Lng</span>
+                            <span class="info-value">
+                                <code>{{ route.source_lat|floatformat:4 }}, {{ route.source_lng|floatformat:4 }}</code>
+                            </span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Dest Lat/Lng</span>
+                            <span class="info-value">
+                                <code>{{ route.destination_lat|floatformat:4 }}, {{ route.destination_lng|floatformat:4 }}</code>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stops Card -->
+                <div class="info-card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-stop"></i> Stops ({{ route.stops|length }})</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if route.stops %}
+                            <div class="stops-list">
+                                {% for stop in route.stops %}
+                                    <div class="stop-item">
+                                        <div class="d-flex align-items-center">
+                                            <span class="stop-number">{{ forloop.counter }}</span>
+                                            <div class="flex-grow-1">
+                                                <strong>{{ stop.name }}</strong>
+                                                <small class="d-block text-muted">
+                                                    Lat: {{ stop.lat|floatformat:4 }}, Lng: {{ stop.lng|floatformat:4 }}
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-info-circle fa-3x text-muted mb-3"></i>
+                                <p class="text-muted mb-0">No stops added for this route</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Initialize map
+        var map = L.map('map').setView([10.8505, 76.2711], 7);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Custom marker icons
+        var sourceIcon = L.divIcon({
+            html: '<div style="background: #28a745; color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">🚩</div>',
+            iconSize: [32, 32],
+            className: 'source-marker'
+        });
+
+        var destIcon = L.divIcon({
+            html: '<div style="background: #dc3545; color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">🏁</div>',
+            iconSize: [32, 32],
+            className: 'dest-marker'
+        });
+
+        var stopIcon = L.divIcon({
+            html: '<div style="background: #ffc107; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">🛑</div>',
+            iconSize: [28, 28],
+            className: 'stop-marker'
+        });
+
+        // Add source marker
+        {% if route.source_lat and route.source_lng %}
+        L.marker([{{ route.source_lat }}, {{ route.source_lng }}], {icon: sourceIcon})
+            .addTo(map)
+            .bindPopup("<b>Source:</b> {{ route.source_name }}")
+            .openPopup();
+        {% endif %}
+
+        // Add destination marker
+        {% if route.destination_lat and route.destination_lng %}
+        L.marker([{{ route.destination_lat }}, {{ route.destination_lng }}], {icon: destIcon})
+            .addTo(map)
+            .bindPopup("<b>Destination:</b> {{ route.destination_name }}");
+        {% endif %}
+
+        // Add stop markers
+        {% if route.stops %}
+            {% for stop in route.stops %}
+            L.marker([{{ stop.lat }}, {{ stop.lng }}], {icon: stopIcon})
+                .addTo(map)
+                .bindPopup("<b>Stop {{ forloop.counter }}:</b> {{ stop.name }}");
+            {% endfor %}
+        {% endif %}
+
+        // Draw route path
+        {% if route.route_path %}
+            var routePoints = {{ route.route_path|safe }};
+            var polyline = L.polyline(routePoints, {
+                color: '#1a73e8',
+                weight: 4,
+                opacity: 0.8,
+                lineJoin: 'round'
+            }).addTo(map);
+            
+            // Fit map to show entire route
+            map.fitBounds(polyline.getBounds(), {padding: [50, 50]});
+        {% else %}
+            // If no route path, fit to markers
+            var group = new L.featureGroup();
+            {% if route.source_lat and route.source_lng %}
+                group.addLayer(L.marker([{{ route.source_lat }}, {{ route.source_lng }}]));
+            {% endif %}
+            {% if route.destination_lat and route.destination_lng %}
+                group.addLayer(L.marker([{{ route.destination_lat }}, {{ route.destination_lng }}]));
+            {% endif %}
+            {% if route.stops %}
+                {% for stop in route.stops %}
+                    group.addLayer(L.marker([{{ stop.lat }}, {{ stop.lng }}]));
+                {% endfor %}
+            {% endif %}
+            
+            if (group.getLayers().length > 0) {
+                map.fitBounds(group.getBounds(), {padding: [50, 50]});
+            }
+        {% endif %}
+    </script>
+</body>
+</html>

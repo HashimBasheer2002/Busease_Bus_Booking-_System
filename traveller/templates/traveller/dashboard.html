@@ -1,0 +1,687 @@
+{% extends 'traveller/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Welcome Card */
+    .welcome-card {
+        background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+        border: none;
+        border-radius: 20px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 30px;
+    }
+
+    .welcome-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: rgba(255,255,255,0.1);
+        transform: rotate(45deg);
+        animation: shine 8s infinite;
+    }
+
+    @keyframes shine {
+        0% { transform: translateX(-100%) rotate(45deg); }
+        100% { transform: translateX(100%) rotate(45deg); }
+    }
+
+    .location-badge {
+        background: rgba(255,255,255,0.2);
+        backdrop-filter: blur(10px);
+        border-radius: 30px;
+        padding: 8px 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid rgba(255,255,255,0.3);
+        font-size: 0.9rem;
+    }
+
+    .btn-location {
+        background: rgba(255,255,255,0.25);
+        border: 1px solid rgba(255,255,255,0.4);
+        color: white;
+        border-radius: 30px;
+        padding: 5px 15px;
+        font-size: 0.85rem;
+        transition: all 0.3s;
+        margin-left: 10px;
+    }
+
+    .btn-location:hover {
+        background: white;
+        color: var(--primary);
+        transform: translateY(-2px);
+    }
+
+    /* Search Card */
+    .search-card {
+        background: white;
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        margin-bottom: 30px;
+        overflow: hidden;
+    }
+
+    .search-header {
+        background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+        color: white;
+        padding: 15px 25px;
+    }
+
+    .search-header h5 {
+        margin: 0;
+        font-weight: 600;
+    }
+
+    .search-body {
+        padding: 25px;
+        background: white;
+    }
+
+    .form-floating-custom {
+        position: relative;
+        margin-bottom: 15px;
+    }
+
+    .form-floating-custom label {
+        position: absolute;
+        top: -8px;
+        left: 15px;
+        background: white;
+        padding: 0 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--primary);
+        z-index: 2;
+    }
+
+    .form-floating-custom .input-group {
+        border: 2px solid #e9ecef;
+        border-radius: 15px;
+        overflow: hidden;
+        transition: all 0.3s;
+    }
+
+    .form-floating-custom .input-group:focus-within {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(26,115,232,0.1);
+    }
+
+    .form-floating-custom .input-group-text {
+        background: white;
+        border: none;
+        padding: 12px 18px;
+    }
+
+    .form-floating-custom .form-control {
+        border: none;
+        padding: 12px 18px 12px 0;
+    }
+
+    .btn-search {
+        background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+        color: white;
+        border: none;
+        border-radius: 15px;
+        padding: 15px;
+        font-weight: 600;
+        transition: all 0.3s;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+    }
+
+    .btn-search:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(26,115,232,0.3);
+    }
+
+    /* Stat Cards */
+    .stat-card {
+        background: white;
+        border: none;
+        border-radius: 20px;
+        padding: 25px;
+        transition: all 0.3s;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        height: 100%;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 15px;
+        font-size: 1.3rem;
+    }
+
+    .stat-icon.blue { background: rgba(26,115,232,0.1); color: var(--primary); }
+    .stat-icon.green { background: rgba(40,167,69,0.1); color: #28a745; }
+    .stat-icon.teal { background: rgba(23,162,184,0.1); color: #17a2b8; }
+    .stat-icon.orange { background: rgba(255,193,7,0.1); color: #ffc107; }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #343a40;
+        margin-bottom: 5px;
+    }
+
+    .stat-label {
+        color: #6c757d;
+        font-size: 0.85rem;
+        margin: 0;
+    }
+
+    /* Quick Link Cards */
+    .quick-card {
+        background: white;
+        border: none;
+        border-radius: 20px;
+        padding: 25px;
+        transition: all 0.3s;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        text-align: center;
+        text-decoration: none;
+        display: block;
+        height: 100%;
+    }
+
+    .quick-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    .quick-card.primary {
+        background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+        color: white;
+    }
+
+    .quick-card-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+        font-size: 1.5rem;
+        transition: all 0.3s;
+    }
+
+    .quick-card:hover .quick-card-icon {
+        transform: scale(1.1);
+    }
+
+    .quick-card:not(.primary) .quick-card-icon {
+        background: rgba(26,115,232,0.1);
+        color: var(--primary);
+    }
+
+    .quick-card.primary .quick-card-icon {
+        background: rgba(255,255,255,0.2);
+        color: white;
+    }
+
+    .quick-card h6 {
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .quick-card small {
+        font-size: 0.75rem;
+        opacity: 0.8;
+    }
+
+    /* Route Cards */
+    .route-card {
+        background: white;
+        border: none;
+        border-radius: 20px;
+        padding: 20px;
+        transition: all 0.3s;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        height: 100%;
+    }
+
+    .route-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    .route-name {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #343a40;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .route-point {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .route-point i {
+        width: 24px;
+        font-size: 0.9rem;
+    }
+
+    .route-point .source { color: #28a745; }
+    .route-point .dest { color: #ffc107; }
+
+    .route-point span {
+        color: #6c757d;
+        font-size: 0.85rem;
+    }
+
+    .route-stops {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px dashed #e9ecef;
+    }
+
+    .stop-item {
+        display: inline-block;
+        background: #f8f9fa;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        margin-right: 5px;
+        margin-bottom: 5px;
+        color: #6c757d;
+    }
+
+    .btn-route {
+        width: 100%;
+        margin-top: 15px;
+        padding: 8px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: all 0.3s;
+        background: transparent;
+        border: 2px solid var(--primary);
+        color: var(--primary);
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+    }
+
+    .btn-route:hover {
+        background: var(--primary);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* Section Title */
+    .section-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+    }
+
+    .section-title h4 {
+        font-weight: 700;
+        color: #343a40;
+        margin: 0;
+        font-size: 1.2rem;
+    }
+
+    .section-title i {
+        color: var(--primary);
+        margin-right: 10px;
+    }
+
+    .section-link {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: all 0.3s;
+    }
+
+    .section-link:hover {
+        transform: translateX(5px);
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        color: #dee2e6;
+        margin-bottom: 15px;
+    }
+
+    .empty-state p {
+        color: #6c757d;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Welcome Section -->
+    <div class="welcome-card">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <h3 class="text-white mb-3">Welcome back, {{ request.user.username }}!</h3>
+                    <div class="location-badge">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>
+                            {% if user_lat and user_lng %}
+                                {{ user_lat|floatformat:4 }}, {{ user_lng|floatformat:4 }}
+                            {% else %}
+                                Location not set
+                            {% endif %}
+                        </span>
+                        <button class="btn-location" onclick="getLocation()">
+                            <i class="fas fa-location-arrow"></i> Update
+                        </button>
+                    </div>
+                </div>
+                <i class="fas fa-user-circle fa-5x text-white-50 d-none d-md-block"></i>
+            </div>
+        </div>
+    </div>
+
+    
+
+    <!-- Quick Search -->
+    <div class="search-card">
+        <div class="search-header">
+            <h5><i class="fas fa-search"></i> Find Your Journey</h5>
+        </div>
+        <div class="search-body">
+            <form action="{% url 'traveller:search' %}" method="GET">
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <div class="form-floating-custom">
+                            <label><i class="fas fa-map-marker-alt text-success me-1"></i>From</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-map-marker-alt text-success"></i></span>
+                                <input type="text" name="source" class="form-control" placeholder="Enter departure city" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="form-floating-custom">
+                            <label><i class="fas fa-flag-checkered text-danger me-1"></i>To</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-flag-checkered text-danger"></i></span>
+                                <input type="text" name="destination" class="form-control" placeholder="Enter destination city" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn-search">
+                            <i class="fas fa-search"></i>
+                            <span>Search</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card">
+                <div class="stat-icon blue">
+                    <i class="fas fa-route"></i>
+                </div>
+                <div class="stat-number">{{ total_routes|default:"0" }}</div>
+                <div class="stat-label">Total Routes</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card">
+                <div class="stat-icon green">
+                    <i class="fas fa-bus"></i>
+                </div>
+                <div class="stat-number">{{ total_buses|default:"0" }}</div>
+                <div class="stat-label">Active Buses</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card">
+                <div class="stat-icon teal">
+                    <i class="fas fa-location-arrow"></i>
+                </div>
+                <div class="stat-number">{{ nearby_routes|length }}</div>
+                <div class="stat-label">Nearby Routes</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card">
+                <div class="stat-icon orange">
+                    <i class="fas fa-ticket-alt"></i>
+                </div>
+                <div class="stat-number">{{ total_bookings|default:"0" }}</div>
+                <div class="stat-label">Your Bookings</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="section-title">
+        <h4><i class="fas fa-bolt"></i> Quick Actions</h4>
+    </div>
+    <div class="row g-4 mb-5">
+        <div class="col-md-3 col-sm-6">
+            <a href="{% url 'traveller:search' %}" class="quick-card">
+                <div class="quick-card-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h6>Search Buses</h6>
+                <small>Find by route</small>
+            </a>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <a href="{% url 'traveller:map_booking' %}" class="quick-card primary">
+                <div class="quick-card-icon">
+                    <i class="fas fa-map-marked-alt"></i>
+                </div>
+                <h6 class="text-white">Book with Map</h6>
+                <small class="text-white-50">Select on map</small>
+            </a>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <a href="{% url 'traveller:my_bookings' %}" class="quick-card">
+                <div class="quick-card-icon">
+                    <i class="fas fa-ticket-alt"></i>
+                </div>
+                <h6>My Bookings</h6>
+                <small>View your trips</small>
+            </a>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <a href="{% url 'traveller:view_profile' %}" class="quick-card">
+                <div class="quick-card-icon">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h6>My Profile</h6>
+                <small>Manage account</small>
+            </a>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <a href="{% url 'traveller:my_complaints' %}" class="quick-card">
+                <div class="quick-card-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h6>Complaints</h6>
+                <small>Report issues</small>
+            </a>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <a href="{% url 'traveller:concession_list' %}" class="quick-card">
+                <div class="quick-card-icon">
+                    <i class="fas fa-id-card"></i>
+                </div>
+                <h6>Concession Cards</h6>
+                <small>Apply for discounts</small>
+            </a>
+        </div>
+    </div>
+
+    <!-- Nearby Routes Section -->
+    {% if nearby_routes %}
+    <div class="section-title">
+        <h4><i class="fas fa-map-marker-alt text-success"></i> Routes Near You</h4>
+        <a href="{% url 'traveller:search' %}" class="section-link">
+            View All <i class="fas fa-arrow-right ms-1"></i>
+        </a>
+    </div>
+    <div class="row g-4 mb-5">
+        {% for route in nearby_routes %}
+        <div class="col-md-4">
+            <div class="route-card">
+                <div class="route-name">{{ route.route_name }}</div>
+                <div class="route-point">
+                    <i class="fas fa-map-marker-alt source"></i>
+                    <span><strong>From:</strong> {{ route.source_name }}</span>
+                </div>
+                <div class="route-point">
+                    <i class="fas fa-flag-checkered dest"></i>
+                    <span><strong>To:</strong> {{ route.destination_name }}</span>
+                </div>
+                {% if route.stops %}
+                <div class="route-stops">
+                    {% for stop in route.stops|slice:":3" %}
+                    <span class="stop-item">{{ stop.name }}</span>
+                    {% endfor %}
+                    {% if route.stops|length > 3 %}
+                    <span class="stop-item">+{{ route.stops|length|add:"-3" }} more</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+                <a href="{% url 'traveller:search' %}?source={{ route.source_name }}&destination={{ route.destination_name }}" class="btn-route">
+                    <i class="fas fa-search me-2"></i>Find Buses
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Popular Routes -->
+    <div class="section-title">
+        <h4><i class="fas fa-fire text-warning"></i> Popular Routes</h4>
+    </div>
+    <div class="row g-4">
+        {% for route in popular_routes %}
+        <div class="col-md-4">
+            <div class="route-card">
+                <div class="route-name">{{ route.route_name }}</div>
+                <div class="route-point">
+                    <i class="fas fa-map-marker-alt source"></i>
+                    <span>{{ route.source_name }}</span>
+                </div>
+                <div class="route-point">
+                    <i class="fas fa-flag-checkered dest"></i>
+                    <span>{{ route.destination_name }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <span class="text-muted small">
+                        <i class="fas fa-stop me-1"></i>{{ route.stops|length }} stops
+                    </span>
+                    <a href="{% url 'traveller:search' %}?source={{ route.source_name }}&destination={{ route.destination_name }}" class="btn btn-sm btn-outline-primary rounded-pill px-4">
+                        Search
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="empty-state">
+                <i class="fas fa-route"></i>
+                <p>No routes available yet.</p>
+                <a href="{% url 'traveller:search' %}" class="btn btn-primary">Start Exploring</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Hidden form to update location -->
+<form id="locationForm" method="POST" action="{% url 'traveller:update_location' %}" style="display: none;">
+    {% csrf_token %}
+    <input type="hidden" name="lat" id="latInput">
+    <input type="hidden" name="lng" id="lngInput">
+</form>
+
+<script>
+function getLocation() {
+    if (navigator.geolocation) {
+        const btn = event.currentTarget;
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Getting location...';
+        btn.disabled = true;
+        
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                document.getElementById('latInput').value = position.coords.latitude;
+                document.getElementById('lngInput').value = position.coords.longitude;
+                document.getElementById('locationForm').submit();
+            },
+            function(error) {
+                let message = "Location error: ";
+                switch(error.code) {
+                    case error.PERMISSION_DENIED:
+                        message += "Please allow location access";
+                        break;
+                    case error.POSITION_UNAVAILABLE:
+                        message += "Location unavailable";
+                        break;
+                    case error.TIMEOUT:
+                        message += "Request timed out";
+                        break;
+                }
+                alert(message);
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        );
+    } else {
+        alert("Geolocation is not supported by your browser");
+    }
+}
+</script>
+{% endblock %}

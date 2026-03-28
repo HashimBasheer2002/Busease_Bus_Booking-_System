@@ -1,0 +1,610 @@
+{% extends 'adminpanel/base_admin.html' %}
+{% load static %}
+
+{% block title %}Approved Owners{% endblock %}
+{% block page_title %}Approved Bus Owners{% endblock %}
+{% block active_page %}approved_owners{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ========== BLUE & WHITE THEME ========== */
+    body {
+        background: #f5f9ff;
+    }
+    
+    .owner-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+        border: none;
+        box-shadow: 0 2px 12px rgba(0, 82, 212, 0.08);
+        margin-bottom: 20px;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #ffffff;
+    }
+    .owner-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 24px rgba(25, 118, 210, 0.12);
+    }
+    .owner-header {
+        background: linear-gradient(135deg, #1976d2 0%, #42a5f5 100%);
+        color: white;
+        padding: 20px;
+        position: relative;
+    }
+    .owner-avatar {
+        width: 60px;
+        height: 60px;
+        background: rgba(255,255,255,0.2);
+        backdrop-filter: blur(4px);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+    .verified-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: rgba(255,255,255,0.2);
+        backdrop-filter: blur(4px);
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+    }
+    .stats-row {
+        display: flex;
+        gap: 15px;
+        margin-top: 15px;
+    }
+    .stat-item {
+        background: rgba(255,255,255,0.2);
+        padding: 8px 12px;
+        border-radius: 8px;
+        text-align: center;
+        flex: 1;
+    }
+    .stat-item .number {
+        font-size: 1.2rem;
+        font-weight: bold;
+        display: block;
+    }
+    .stat-item .label {
+        font-size: 0.75rem;
+        opacity: 0.9;
+    }
+    .info-row {
+        display: flex;
+        padding: 10px 15px;
+        border-bottom: 1px solid #eef2fa;
+    }
+    .info-row:last-child {
+        border-bottom: none;
+    }
+    .info-label {
+        width: 100px;
+        color: #5a6e8a;
+        font-size: 0.9rem;
+    }
+    .info-value {
+        flex: 1;
+        font-weight: 500;
+        color: #1a2c3e;
+    }
+    .document-badge {
+        background: #e3f2fd;
+        padding: 3px 8px;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        color: #1565c0;
+        display: inline-block;
+        margin: 2px;
+    }
+    .document-badge i {
+        color: #1976d2;
+    }
+    .search-box {
+        background: white;
+        border-radius: 20px;
+        padding: 15px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        border: 1px solid #dce7f5;
+    }
+    .empty-state {
+        text-align: center;
+        padding: 50px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        border: 1px solid #e3edf7;
+    }
+    .empty-state i {
+        font-size: 4rem;
+        color: #1976d2;
+        margin-bottom: 20px;
+    }
+    .quick-actions {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+    .owner-card:hover .quick-actions {
+        opacity: 1;
+    }
+    .quick-action-btn {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background: white;
+        border: none;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        margin-left: 5px;
+        transition: all 0.2s;
+        color: #1976d2;
+    }
+    .quick-action-btn:hover {
+        transform: scale(1.1);
+        background: #e3f2fd;
+    }
+    .license-preview {
+        max-height: 200px;
+        overflow: hidden;
+        border-radius: 8px;
+        margin-top: 10px;
+    }
+    .license-preview img {
+        width: 100%;
+        object-fit: cover;
+    }
+    .company-type {
+        display: inline-block;
+        padding: 3px 8px;
+        background: #e3f2fd;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        margin-left: 10px;
+        color: #1565c0;
+    }
+    
+    /* Button styles */
+    .btn-outline-primary {
+        border: 1px solid #bbdef5;
+        color: #1976d2;
+        border-radius: 30px;
+    }
+    .btn-outline-primary:hover {
+        background-color: #1976d2;
+        border-color: #1976d2;
+        color: white;
+    }
+    .btn-outline-info {
+        border: 1px solid #bbdef5;
+        color: #1976d2;
+        border-radius: 30px;
+    }
+    .btn-outline-info:hover {
+        background-color: #1976d2;
+        border-color: #1976d2;
+        color: white;
+    }
+    .btn-primary {
+        background: #1976d2;
+        border: none;
+        border-radius: 30px;
+    }
+    .btn-primary:hover {
+        background: #0b5cab;
+    }
+    
+    /* Modal styling */
+    .modal-header.bg-success {
+        background: linear-gradient(135deg, #1976d2, #42a5f5) !important;
+    }
+    .card-header.bg-light {
+        background: #f8fbff !important;
+        border-bottom: 1px solid #e3edf7;
+        color: #1976d2;
+        font-weight: 600;
+    }
+    
+    /* Form controls */
+    .form-select, .form-control {
+        border-radius: 40px;
+        border: 1px solid #d4e2f0;
+    }
+    .input-group-text {
+        background: white;
+        border-radius: 40px 0 0 40px;
+        color: #1976d2;
+        border: 1px solid #d4e2f0;
+        border-right: none;
+    }
+    .form-control {
+        border-left: none;
+        border-radius: 0 40px 40px 0;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: #1976d2;
+        box-shadow: 0 0 0 0.2rem rgba(25, 118, 210, 0.15);
+    }
+    
+    /* Modal table styling */
+    .table-sm th {
+        color: #1976d2;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+
+
+<!-- Owners Grid -->
+<div class="row" id="ownersContainer">
+    {% for owner in approved_owners %}
+    <div class="col-md-6 col-lg-4 owner-item" 
+         data-company="{{ owner.company_name|lower }}"
+         data-owner="{{ owner.owner.username|lower }}"
+         data-license="{{ owner.license_number|lower }}"
+         data-routes="{{ owner.routes_count|default:0 }}"
+         data-buses="{{ owner.buses_count|default:0 }}"
+         data-created="{{ owner.created_at|date:'YmdHis' }}">
+        
+        <div class="card owner-card">
+            <div class="owner-header">
+                <div class="d-flex align-items-center">
+                    <div class="owner-avatar">
+                        {{ owner.company_name|first|upper }}
+                    </div>
+                    <div class="ms-3">
+                        <h5 class="mb-0">{{ owner.company_name }}</h5>
+                        <small>{{ owner.owner.username }}</small>
+                    </div>
+                </div>
+                
+                <span class="verified-badge">
+                    <i class="fas fa-check-circle"></i> Verified
+                </span>
+                
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <button class="quick-action-btn" onclick="showOwnerDetails({{ owner.id }})" title="Quick View">
+                        <i class="fas fa-eye text-primary"></i>
+                    </button>
+                    
+                </div>
+                
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <span class="number">{{ owner.routes_count|default:"0" }}</span>
+                        <span class="label">Routes</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="number">{{ owner.buses_count|default:"0" }}</span>
+                        <span class="label">Buses</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="number">{{ owner.created_at|timesince|first }}</span>
+                        <span class="label">Member</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-body">
+                <!-- Contact Info -->
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-phone text-primary"></i> Phone:</span>
+                    <span class="info-value">{{ owner.phone_number }}</span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-id-card text-info"></i> License:</span>
+                    <span class="info-value">
+                        {{ owner.license_number }}
+                        <span class="document-badge">
+                            <i class="fas fa-file-pdf"></i> Uploaded
+                        </span>
+                    </span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-map-marker-alt text-danger"></i> Address:</span>
+                    <span class="info-value">{{ owner.office_address|truncatechars:50 }}</span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-calendar text-success"></i> Approved:</span>
+                    <span class="info-value">{{ owner.updated_at|date:"d M Y" }}</span>
+                </div>
+                
+                <!-- Document Preview -->
+                {% if owner.license_document %}
+                <div class="license-preview">
+                    {% if owner.license_document.url|lower|slice:"-4:" == '.jpg' or owner.license_document.url|lower|slice:"-5:" == '.jpeg' or owner.license_document.url|lower|slice:"-4:" == '.png' %}
+                        <img src="{{ owner.license_document.url }}" alt="License" class="img-fluid">
+                    {% else %}
+                        <div class="bg-light p-2 text-center">
+                            <i class="fas fa-file-pdf fa-2x text-danger"></i>
+                            <p class="mb-0 small">License Document</p>
+                        </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                <!-- Action Buttons -->
+                <div class="d-flex gap-2 mt-3">
+                    <a href="{% url 'adminpanel:admin_owner_detail' owner.id %}" class="btn btn-outline-primary btn-sm flex-grow-1">
+                        <i class="fas fa-info-circle"></i> Full Details
+                    </a>
+                    <a href="mailto:{{ owner.owner.email }}" class="btn btn-outline-info btn-sm">
+                        <i class="fas fa-envelope"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="empty-state">
+            <i class="fas fa-users"></i>
+            <h4>No Approved Owners</h4>
+            <p class="text-muted">There are no approved bus owners at the moment.</p>
+            <a href="{% url 'adminpanel:admin_owner_approvals' %}" class="btn btn-primary">
+                <i class="fas fa-clock"></i> Review Pending Owners
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Owner Details Modal -->
+<div class="modal fade" id="ownerDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-building"></i> 
+                    <span id="modalCompanyName"></span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card mb-3">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">Company Information</h6>
+                            </div>
+                            <div class="card-body">
+                                <table class="table table-sm" id="modalCompanyInfo">
+                                    <!-- Populated by JavaScript -->
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card mb-3">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">Owner Information</h6>
+                            </div>
+                            <div class="card-body">
+                                <table class="table table-sm" id="modalOwnerInfo">
+                                    <!-- Populated by JavaScript -->
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card mb-3">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">Statistics</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row text-center" id="modalStats">
+                                    <!-- Populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card mb-3">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">License Document</h6>
+                            </div>
+                            <div class="card-body text-center" id="modalLicense">
+                                <!-- Populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <a href="#" id="modalFullDetailsBtn" class="btn btn-primary">
+                    <i class="fas fa-info-circle"></i> View Full Details
+                </a>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Store owner data for modal
+    var ownerData = {};
+    
+    {% for owner in approved_owners %}
+    ownerData[{{ owner.id }}] = {
+        company: "{{ owner.company_name|escapejs }}",
+        owner: "{{ owner.owner.username|escapejs }}",
+        ownerEmail: "{{ owner.owner.email|escapejs }}",
+        ownerName: "{{ owner.owner.first_name|escapejs }} {{ owner.owner.last_name|escapejs }}",
+        phone: "{{ owner.phone_number|escapejs }}",
+        license: "{{ owner.license_number|escapejs }}",
+        address: "{{ owner.office_address|escapejs }}",
+        routes: "{{ owner.routes_count|default:'0' }}",
+        buses: "{{ owner.buses_count|default:'0' }}",
+        created: "{{ owner.created_at|date:'d M Y, h:i A'|escapejs }}",
+        approved: "{{ owner.updated_at|date:'d M Y, h:i A'|escapejs }}",
+        licenseUrl: "{% if owner.license_document %}{{ owner.license_document.url }}{% endif %}",
+        detailUrl: "{% url 'adminpanel:admin_owner_detail' owner.id %}"
+    };
+    {% endfor %}
+
+    // Show owner details modal
+    function showOwnerDetails(ownerId) {
+        var owner = ownerData[ownerId];
+        if (!owner) return;
+        
+        document.getElementById('modalCompanyName').textContent = owner.company;
+        document.getElementById('modalFullDetailsBtn').href = owner.detailUrl;
+        
+        // Populate company info
+        var companyInfo = document.getElementById('modalCompanyInfo');
+        companyInfo.innerHTML = `
+            <tr><th>Company:</th><td><strong>${owner.company}</strong></td></tr>
+            <tr><th>Phone:</th><td>${owner.phone}</td></tr>
+            <tr><th>License:</th><td>${owner.license}</td></tr>
+            <tr><th>Address:</th><td>${owner.address}</td></tr>
+        `;
+        
+        // Populate owner info
+        var ownerInfo = document.getElementById('modalOwnerInfo');
+        ownerInfo.innerHTML = `
+            <tr><th>Username:</th><td>${owner.owner}</td></tr>
+            <tr><th>Full Name:</th><td>${owner.ownerName}</td></tr>
+            <tr><th>Email:</th><td>${owner.ownerEmail}</td></tr>
+            <tr><th>Member Since:</th><td>${owner.created}</td></tr>
+            <tr><th>Approved On:</th><td>${owner.approved}</td></tr>
+        `;
+        
+        // Populate stats
+        var stats = document.getElementById('modalStats');
+        stats.innerHTML = `
+            <div class="col-6">
+                <h3 class="text-primary">${owner.routes}</h3>
+                <p class="text-muted">Routes</p>
+            </div>
+            <div class="col-6">
+                <h3 class="text-success">${owner.buses}</h3>
+                <p class="text-muted">Buses</p>
+            </div>
+        `;
+        
+        // Populate license
+        var licenseDiv = document.getElementById('modalLicense');
+        if (owner.licenseUrl) {
+            if (owner.licenseUrl.toLowerCase().endsWith('.pdf')) {
+                licenseDiv.innerHTML = `
+                    <a href="${owner.licenseUrl}" target="_blank" class="btn btn-danger">
+                        <i class="fas fa-file-pdf"></i> View License PDF
+                    </a>
+                `;
+            } else {
+                licenseDiv.innerHTML = `
+                    <img src="${owner.licenseUrl}" class="img-fluid rounded" style="max-height: 200px;" alt="License">
+                    <br>
+                    <a href="${owner.licenseUrl}" target="_blank" class="btn btn-sm btn-primary mt-2">
+                        <i class="fas fa-download"></i> Download
+                    </a>
+                `;
+            }
+        } else {
+            licenseDiv.innerHTML = '<p class="text-muted">No license document uploaded</p>';
+        }
+        
+        var modal = new bootstrap.Modal(document.getElementById('ownerDetailsModal'));
+        modal.show();
+    }
+
+    
+    // Search and filter functionality
+    document.getElementById('searchInput').addEventListener('keyup', filterOwners);
+    document.getElementById('sortFilter').addEventListener('change', sortOwners);
+    document.getElementById('dateFilter').addEventListener('change', filterByDate);
+
+    function filterOwners() {
+        var searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        var owners = document.querySelectorAll('.owner-item');
+        
+        owners.forEach(function(owner) {
+            var company = owner.dataset.company;
+            var ownerName = owner.dataset.owner;
+            var license = owner.dataset.license;
+            
+            var matchesSearch = company.includes(searchTerm) || 
+                               ownerName.includes(searchTerm) || 
+                               license.includes(searchTerm);
+            
+            if (matchesSearch) {
+                owner.style.display = '';
+            } else {
+                owner.style.display = 'none';
+            }
+        });
+    }
+
+    function sortOwners() {
+        var sortBy = document.getElementById('sortFilter').value;
+        var container = document.getElementById('ownersContainer');
+        var owners = Array.from(document.querySelectorAll('.owner-item'));
+        
+        owners.sort(function(a, b) {
+            if (sortBy === 'newest') {
+                return b.dataset.created - a.dataset.created;
+            } else if (sortBy === 'oldest') {
+                return a.dataset.created - b.dataset.created;
+            } else if (sortBy === 'name') {
+                return a.dataset.company.localeCompare(b.dataset.company);
+            } else if (sortBy === 'routes') {
+                return parseInt(b.dataset.routes) - parseInt(a.dataset.routes);
+            } else if (sortBy === 'buses') {
+                return parseInt(b.dataset.buses) - parseInt(a.dataset.buses);
+            }
+        });
+        
+        owners.forEach(function(owner) {
+            container.appendChild(owner);
+        });
+    }
+
+    function filterByDate() {
+        var filter = document.getElementById('dateFilter').value;
+        var owners = document.querySelectorAll('.owner-item');
+        var now = new Date();
+        
+        owners.forEach(function(owner) {
+            var created = new Date(parseInt(owner.dataset.created.substring(0, 4)), 
+                                           parseInt(owner.dataset.created.substring(4, 6)) - 1, 
+                                           parseInt(owner.dataset.created.substring(6, 8)));
+            
+            var show = true;
+            
+            if (filter === 'today') {
+                show = created.toDateString() === now.toDateString();
+            } else if (filter === 'week') {
+                var weekAgo = new Date(now.setDate(now.getDate() - 7));
+                show = created >= weekAgo;
+            } else if (filter === 'month') {
+                var monthAgo = new Date(now.setMonth(now.getMonth() - 1));
+                show = created >= monthAgo;
+            } else if (filter === 'year') {
+                var yearAgo = new Date(now.setFullYear(now.getFullYear() - 1));
+                show = created >= yearAgo;
+            }
+            
+            owner.style.display = show ? '' : 'none';
+        });
+    }
+</script>
+{% endblock %}

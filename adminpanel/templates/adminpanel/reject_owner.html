@@ -1,0 +1,20 @@
+<div class="container mt-5">
+    <h3>Reject Owner: {{ operator.owner.username }}</h3>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label">Reason for Rejection</label>
+            <textarea name="reason" class="form-control" required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-danger">
+            Submit Rejection
+        </button>
+
+        <a href="{% url 'adminpanel:admin_dashboard' %}" 
+           class="btn btn-secondary">
+           Cancel
+        </a>
+    </form>
+</div>

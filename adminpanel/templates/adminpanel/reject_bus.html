@@ -1,0 +1,45 @@
+{% extends 'adminpanel/base_admin.html' %}
+{% load static %}
+
+{% block title %}Reject Bus{% endblock %}
+{% block page_title %}Reject Bus{% endblock %}
+{% block active_page %}buses{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 mx-auto">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="fas fa-times-circle"></i> Reject Bus</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    You are about to reject <strong>{{ bus.bus_name }}</strong> ({{ bus.bus_number }})
+                </div>
+                
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Reason for Rejection <span class="text-danger">*</span></label>
+                        <textarea name="reason" class="form-control" rows="5" 
+                                  placeholder="Please provide the reason why this bus is being rejected. This will be sent to the owner." 
+                                  required></textarea>
+                        <small class="text-muted">The owner will be notified with this reason.</small>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-times"></i> Confirm Rejection
+                        </button>
+                        <a href="{% url 'adminpanel:admin_bus_detail' bus.id %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

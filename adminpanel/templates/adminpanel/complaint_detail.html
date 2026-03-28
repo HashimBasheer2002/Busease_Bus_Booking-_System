@@ -1,0 +1,278 @@
+{% extends 'adminpanel/base_admin.html' %}
+{% load static %}
+
+{% block title %}Complaint #{{ complaint.id }} Details{% endblock %}
+{% block page_title %}Complaint Details{% endblock %}
+{% block active_page %}complaints{% endblock %}
+
+{% block extra_css %}
+<style>
+    .evidence-image {
+        height: 150px;
+        object-fit: cover;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: transform 0.2s;
+        width: 100%;
+    }
+    .evidence-image:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    .status-timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+    .timeline-item {
+        position: relative;
+        padding-bottom: 20px;
+    }
+    .timeline-marker {
+        position: absolute;
+        left: -30px;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        top: 3px;
+    }
+    .timeline-item:not(:last-child)::before {
+        content: '';
+        position: absolute;
+        left: -23px;
+        top: 18px;
+        bottom: 0;
+        width: 2px;
+        background: #e9ecef;
+    }
+    .info-card {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        margin-bottom: 20px;
+    }
+    .info-card h6 {
+        color: #495057;
+        font-weight: 600;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e9ecef;
+    }
+    .status-badge {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-in_progress { background: #cce5ff; color: #004085; }
+    .status-resolved { background: #d4edda; color: #155724; }
+    .status-rejected { background: #f8d7da; color: #721c24; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <!-- Main Complaint Card -->
+        <div class="info-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <h5 class="mb-0">
+                    <i class="fas fa-exclamation-circle text-primary"></i> 
+                    Complaint {{ complaint.id }}: {{ complaint.subject }}
+                </h5>
+                <span class="status-badge status-{{ complaint.status }}">
+                    {{ complaint.get_status_display }}
+                </span>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h6><i class="fas fa-user"></i> Traveller Information</h6>
+                    <table class="table table-sm">
+                        <tr>
+                            <th>Username:</th>
+                            <td>{{ complaint.traveller.username }}</td>
+                        </tr>
+                        <tr>
+                            <th>Email:</th>
+                            <td>{{ complaint.traveller.email }}</td>
+                        </tr>
+                        <tr>
+                            <th>Joined:</th>
+                            <td>{{ complaint.traveller.date_joined|date:"d M Y" }}</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <h6><i class="fas fa-info-circle"></i> Complaint Details</h6>
+                    <table class="table table-sm">
+                        <tr>
+                            <th>Type:</th>
+                            <td>{{ complaint.get_complaint_type_display }}</td>
+                        </tr>
+                        <tr>
+                            <th>Filed On:</th>
+                            <td>{{ complaint.created_at|date:"d M Y, h:i A" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Last Updated:</th>
+                            <td>{{ complaint.updated_at|date:"d M Y, h:i A" }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="mb-4">
+                <h6><i class="fas fa-align-left"></i> Description</h6>
+                <div class="p-3 bg-light rounded">
+                    {{ complaint.description|linebreaks }}
+                </div>
+            </div>
+
+            <!-- Journey Details -->
+            {% if complaint.bus or complaint.travel_date or complaint.route_details %}
+            <div class="mb-4">
+                <h6><i class="fas fa-bus"></i> Related Journey</h6>
+                <div class="row">
+                    {% if complaint.bus %}
+                    <div class="col-md-4">
+                        <small class="text-muted d-block">Bus</small>
+                        <p class="fw-bold">{{ complaint.bus.bus_name }} ({{ complaint.bus.bus_number }})</p>
+                    </div>
+                    {% endif %}
+                    {% if complaint.travel_date %}
+                    <div class="col-md-4">
+                        <small class="text-muted d-block">Travel Date</small>
+                        <p class="fw-bold">{{ complaint.travel_date|date:"d M Y" }}</p>
+                    </div>
+                    {% endif %}
+                    {% if complaint.route_details %}
+                    <div class="col-md-4">
+                        <small class="text-muted d-block">Route</small>
+                        <p class="fw-bold">{{ complaint.route_details }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Evidence Section -->
+            {% if complaint.photo_1 or complaint.photo_2 or complaint.photo_3 or complaint.video %}
+            <div>
+                <h6><i class="fas fa-paperclip"></i> Attached Evidence</h6>
+                <div class="row">
+                    {% if complaint.photo_1 %}
+                    <div class="col-md-3 mb-3">
+                        <img src="{{ complaint.photo_1.url }}" class="evidence-image img-fluid" 
+                             onclick="window.open('{{ complaint.photo_1.url }}')" 
+                             title="Click to view full size">
+                    </div>
+                    {% endif %}
+                    {% if complaint.photo_2 %}
+                    <div class="col-md-3 mb-3">
+                        <img src="{{ complaint.photo_2.url }}" class="evidence-image img-fluid"
+                             onclick="window.open('{{ complaint.photo_2.url }}')"
+                             title="Click to view full size">
+                    </div>
+                    {% endif %}
+                    {% if complaint.photo_3 %}
+                    <div class="col-md-3 mb-3">
+                        <img src="{{ complaint.photo_3.url }}" class="evidence-image img-fluid"
+                             onclick="window.open('{{ complaint.photo_3.url }}')"
+                             title="Click to view full size">
+                    </div>
+                    {% endif %}
+                    {% if complaint.video %}
+                    <div class="col-md-3 mb-3">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <i class="fas fa-video fa-3x text-danger mb-2"></i>
+                                <p class="mb-2">Video Evidence</p>
+                                <a href="{{ complaint.video.url }}" target="_blank" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-play"></i> Play Video
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- Update Status Card -->
+        <div class="info-card">
+            <h6><i class="fas fa-edit text-info"></i> Update Status</h6>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_status">
+                
+                <div class="mb-3">
+                    <label class="form-label">Change Status</label>
+                    <select name="status" class="form-select">
+                        <option value="pending" {% if complaint.status == 'pending' %}selected{% endif %}>Pending</option>
+                        <option value="in_progress" {% if complaint.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                        <option value="resolved" {% if complaint.status == 'resolved' %}selected{% endif %}>Resolved</option>
+                        <option value="rejected" {% if complaint.status == 'rejected' %}selected{% endif %}>Rejected</option>
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Admin Notes / Response</label>
+                    <textarea name="admin_notes" class="form-control" rows="4">{{ complaint.admin_notes }}</textarea>
+                    <small class="text-muted">This will be visible to the traveller</small>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-save"></i> Update Complaint
+                </button>
+            </form>
+        </div>
+
+        <!-- Status Timeline -->
+        <div class="info-card">
+            <h6><i class="fas fa-history text-secondary"></i> Status Timeline</h6>
+            <div class="status-timeline">
+                <div class="timeline-item">
+                    <div class="timeline-marker bg-primary"></div>
+                    <div class="timeline-content">
+                        <p class="mb-0 fw-bold">Complaint Filed</p>
+                        <small class="text-muted">{{ complaint.created_at|date:"d M Y, h:i A" }}</small>
+                    </div>
+                </div>
+                
+                {% if complaint.status != 'pending' %}
+                <div class="timeline-item">
+                    <div class="timeline-marker bg-info"></div>
+                    <div class="timeline-content">
+                        <p class="mb-0 fw-bold">Status Updated to {{ complaint.get_status_display }}</p>
+                        <small class="text-muted">{{ complaint.updated_at|date:"d M Y, h:i A" }}</small>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if complaint.status == 'resolved' and complaint.resolved_at %}
+                <div class="timeline-item">
+                    <div class="timeline-marker bg-success"></div>
+                    <div class="timeline-content">
+                        <p class="mb-0 fw-bold">Resolved</p>
+                        <small class="text-muted">{{ complaint.resolved_at|date:"d M Y, h:i A" }}</small>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Back Button -->
+        <div class="info-card text-center">
+            <a href="{% url 'adminpanel:admin_complaints' %}" class="btn btn-outline-secondary w-100">
+                <i class="fas fa-arrow-left"></i> Back to Complaints
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

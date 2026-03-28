@@ -1,0 +1,151 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Route</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+    <style>
+        #map {
+            height: 400px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body class="container mt-4">
+
+    <h3>Add Route</h3>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <!-- Route Name -->
+        <div class="mb-3">
+            <label>Route Name</label>
+            {{ form.route_name }}
+        </div>
+
+        <!-- Source -->
+        <div class="mb-3">
+            <label>Source Name</label>
+            {{ form.source_name }}
+        </div>
+
+        <!-- Destination -->
+        <div class="mb-3">
+            <label>Destination Name</label>
+            {{ form.destination_name }}
+        </div>
+
+        <!-- Hidden Lat/Lng -->
+        {{ form.source_lat }}
+        {{ form.source_lng }}
+        {{ form.destination_lat }}
+        {{ form.destination_lng }}
+
+        <!-- Hidden JSON -->
+        <input type="hidden" name="route_path" id="route_path">
+        <input type="hidden" name="stops" id="stops">
+
+        <!-- Mode Buttons -->
+        <div class="mb-3">
+            <button type="button" class="btn btn-success" onclick="mode='source'">Set Source</button>
+            <button type="button" class="btn btn-danger" onclick="mode='destination'">Set Destination</button>
+            <button type="button" class="btn btn-primary" onclick="mode='stop'">Add Stop</button>
+        </div>
+
+        <!-- Map -->
+        <div id="map"></div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn btn-primary">Save Route</button>
+        <a href="{% url 'owner_dashboard' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <script>
+        var map = L.map('map').setView([10.8505, 76.2711], 7);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        let mode = null;
+        let sourceMarker = null;
+        let destMarker = null;
+        let stopMarkers = [];
+        let stops = [];
+        let routeLine = null;
+
+        map.on('click', function(e) {
+            const lat = e.latlng.lat;
+            const lng = e.latlng.lng;
+
+            if (mode === 'source') {
+                if (sourceMarker) map.removeLayer(sourceMarker);
+                sourceMarker = L.marker([lat, lng]).addTo(map);
+
+                document.getElementById('id_source_lat').value = lat;
+                document.getElementById('id_source_lng').value = lng;
+
+            } else if (mode === 'destination') {
+                if (destMarker) map.removeLayer(destMarker);
+                destMarker = L.marker([lat, lng]).addTo(map);
+
+                document.getElementById('id_destination_lat').value = lat;
+                document.getElementById('id_destination_lng').value = lng;
+
+            } else if (mode === 'stop') {
+                const name = prompt("Enter stop name:");
+                if (!name) return;
+
+                const marker = L.marker([lat, lng]).addTo(map);
+                stopMarkers.push(marker);
+
+                stops.push({
+                    name: name,
+                    lat: lat,
+                    lng: lng
+                });
+
+                document.getElementById('stops').value = JSON.stringify(stops);
+            }
+
+            drawRoute();
+        });
+
+        function drawRoute() {
+            if (routeLine) map.removeLayer(routeLine);
+
+            let points = [];
+
+            if (sourceMarker) points.push(sourceMarker.getLatLng());
+            stops.forEach(s => points.push([s.lat, s.lng]));
+            if (destMarker) points.push(destMarker.getLatLng());
+
+            if (points.length >= 2) {
+                routeLine = L.polyline(points).addTo(map);
+
+                let coords = points.map(p => [p.lat, p.lng]);
+                document.getElementById('route_path').value = JSON.stringify(coords);
+            }
+        }
+    </script>
+
+</body>
+</html>
